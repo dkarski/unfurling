@@ -1,0 +1,569 @@
+[
+  {
+    "tag": "en",
+    "nativeName": "English",
+    "englishName": "English",
+    "androidFolder": "values",
+    "system": true,
+    "currentlyAvailable": true,
+    "webLocale": "en"
+  },
+  {
+    "tag": "it",
+    "nativeName": "Italiano",
+    "englishName": "Italian",
+    "androidFolder": "values-it",
+    "system": true,
+    "currentlyAvailable": false,
+    "webLocale": "it"
+  },
+  {
+    "tag": "pl",
+    "nativeName": "Polski",
+    "englishName": "Polish",
+    "androidFolder": "values-pl",
+    "system": true,
+    "currentlyAvailable": true,
+    "webLocale": "pl"
+  },
+  {
+    "tag": "cs",
+    "nativeName": "Čeština",
+    "englishName": "Czech",
+    "androidFolder": "values-cs",
+    "system": true,
+    "currentlyAvailable": false,
+    "webLocale": "cs"
+  },
+  {
+    "tag": "pt",
+    "nativeName": "Português",
+    "englishName": "Portuguese",
+    "androidFolder": "values-pt",
+    "system": true,
+    "currentlyAvailable": false,
+    "webLocale": "pt"
+  },
+  {
+    "tag": "es",
+    "nativeName": "Español",
+    "englishName": "Spanish",
+    "androidFolder": "values-es",
+    "system": true,
+    "currentlyAvailable": false,
+    "webLocale": "es"
+  },
+  {
+    "tag": "de",
+    "nativeName": "Deutsch",
+    "englishName": "German",
+    "androidFolder": "values-de",
+    "system": true,
+    "currentlyAvailable": false,
+    "webLocale": "de"
+  },
+  {
+    "tag": "fr",
+    "nativeName": "Français",
+    "englishName": "French",
+    "androidFolder": "values-fr",
+    "system": true,
+    "currentlyAvailable": false,
+    "webLocale": "fr"
+  },
+  {
+    "tag": "nl",
+    "nativeName": "Nederlands",
+    "englishName": "Dutch",
+    "androidFolder": "values-nl",
+    "system": true,
+    "currentlyAvailable": false,
+    "webLocale": "nl"
+  },
+  {
+    "tag": "id",
+    "nativeName": "Bahasa Indonesia",
+    "englishName": "Indonesian",
+    "androidFolder": "values-in",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "id"
+  },
+  {
+    "tag": "ms",
+    "nativeName": "Bahasa Melayu",
+    "englishName": "Malay",
+    "androidFolder": "values-ms",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "ms"
+  },
+  {
+    "tag": "ca",
+    "nativeName": "Català",
+    "englishName": "Catalan",
+    "androidFolder": "values-ca",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "ca"
+  },
+  {
+    "tag": "da",
+    "nativeName": "Dansk",
+    "englishName": "Danish",
+    "androidFolder": "values-da",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "da"
+  },
+  {
+    "tag": "et",
+    "nativeName": "Eesti",
+    "englishName": "Estonian",
+    "androidFolder": "values-et",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "et"
+  },
+  {
+    "tag": "fil",
+    "nativeName": "Filipino",
+    "englishName": "Filipino",
+    "androidFolder": "values-b+fil",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "fil"
+  },
+  {
+    "tag": "gl",
+    "nativeName": "Galego",
+    "englishName": "Galician",
+    "androidFolder": "values-gl",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "gl"
+  },
+  {
+    "tag": "hr",
+    "nativeName": "Hrvatski",
+    "englishName": "Croatian",
+    "androidFolder": "values-hr",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "hr"
+  },
+  {
+    "tag": "is",
+    "nativeName": "Íslenska",
+    "englishName": "Icelandic",
+    "androidFolder": "values-is",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "is"
+  },
+  {
+    "tag": "sw",
+    "nativeName": "Kiswahili",
+    "englishName": "Swahili",
+    "androidFolder": "values-sw",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "sw"
+  },
+  {
+    "tag": "lv",
+    "nativeName": "Latviešu",
+    "englishName": "Latvian",
+    "androidFolder": "values-lv",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "lv"
+  },
+  {
+    "tag": "lt",
+    "nativeName": "Lietuvių",
+    "englishName": "Lithuanian",
+    "androidFolder": "values-lt",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "lt"
+  },
+  {
+    "tag": "hu",
+    "nativeName": "Magyar",
+    "englishName": "Hungarian",
+    "androidFolder": "values-hu",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "hu"
+  },
+  {
+    "tag": "nb",
+    "nativeName": "Norsk bokmål",
+    "englishName": "Norwegian",
+    "androidFolder": "values-nb",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "nb"
+  },
+  {
+    "tag": "ro",
+    "nativeName": "Română",
+    "englishName": "Romanian",
+    "androidFolder": "values-ro",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "ro"
+  },
+  {
+    "tag": "rm",
+    "nativeName": "Rumantsch",
+    "englishName": "Romansh",
+    "androidFolder": "values-rm",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "rm"
+  },
+  {
+    "tag": "sk",
+    "nativeName": "Slovenčina",
+    "englishName": "Slovak",
+    "androidFolder": "values-sk",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "sk"
+  },
+  {
+    "tag": "sl",
+    "nativeName": "Slovenščina",
+    "englishName": "Slovenian",
+    "androidFolder": "values-sl",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "sl"
+  },
+  {
+    "tag": "fi",
+    "nativeName": "Suomi",
+    "englishName": "Finnish",
+    "androidFolder": "values-fi",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "fi"
+  },
+  {
+    "tag": "sv",
+    "nativeName": "Svenska",
+    "englishName": "Swedish",
+    "androidFolder": "values-sv",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "sv"
+  },
+  {
+    "tag": "vi",
+    "nativeName": "Tiếng Việt",
+    "englishName": "Vietnamese",
+    "androidFolder": "values-vi",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "vi"
+  },
+  {
+    "tag": "tr",
+    "nativeName": "Türkçe",
+    "englishName": "Turkish",
+    "androidFolder": "values-tr",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "tr"
+  },
+  {
+    "tag": "el",
+    "nativeName": "Ελληνικά",
+    "englishName": "Greek",
+    "androidFolder": "values-el",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "el"
+  },
+  {
+    "tag": "be",
+    "nativeName": "Беларуская",
+    "englishName": "Belarusian",
+    "androidFolder": "values-be",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "be"
+  },
+  {
+    "tag": "bg",
+    "nativeName": "Български",
+    "englishName": "Bulgarian",
+    "androidFolder": "values-bg",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "bg"
+  },
+  {
+    "tag": "kk",
+    "nativeName": "Қазақ тілі",
+    "englishName": "Kazakh",
+    "androidFolder": "values-kk",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "kk"
+  },
+  {
+    "tag": "ky",
+    "nativeName": "Кыргызча",
+    "englishName": "Kyrgyz",
+    "androidFolder": "values-ky",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "ky"
+  },
+  {
+    "tag": "mk",
+    "nativeName": "Македонски",
+    "englishName": "Macedonian",
+    "androidFolder": "values-mk",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "mk"
+  },
+  {
+    "tag": "mn",
+    "nativeName": "Монгол",
+    "englishName": "Mongolian",
+    "androidFolder": "values-mn",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "mn"
+  },
+  {
+    "tag": "ru",
+    "nativeName": "Русский",
+    "englishName": "Russian",
+    "androidFolder": "values-ru",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "ru"
+  },
+  {
+    "tag": "sr",
+    "nativeName": "Српски",
+    "englishName": "Serbian",
+    "androidFolder": "values-sr",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "sr"
+  },
+  {
+    "tag": "uk",
+    "nativeName": "Українська",
+    "englishName": "Ukrainian",
+    "androidFolder": "values-uk",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "uk"
+  },
+  {
+    "tag": "ka",
+    "nativeName": "ქართული",
+    "englishName": "Georgian",
+    "androidFolder": "values-ka",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "ka"
+  },
+  {
+    "tag": "he",
+    "nativeName": "עברית",
+    "englishName": "Hebrew",
+    "androidFolder": "values-iw",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "he"
+  },
+  {
+    "tag": "ur",
+    "nativeName": "اردو",
+    "englishName": "Urdu",
+    "androidFolder": "values-ur",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "ur"
+  },
+  {
+    "tag": "fa",
+    "nativeName": "فارسی",
+    "englishName": "Persian",
+    "androidFolder": "values-fa",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "fa"
+  },
+  {
+    "tag": "ne",
+    "nativeName": "नेपाली",
+    "englishName": "Nepali",
+    "androidFolder": "values-ne",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "ne"
+  },
+  {
+    "tag": "mr",
+    "nativeName": "मराठी",
+    "englishName": "Marathi",
+    "androidFolder": "values-mr",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "mr"
+  },
+  {
+    "tag": "hi",
+    "nativeName": "हिन्दी",
+    "englishName": "Hindi",
+    "androidFolder": "values-hi",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "hi"
+  },
+  {
+    "tag": "pa",
+    "nativeName": "ਪੰਜਾਬੀ",
+    "englishName": "Punjabi",
+    "androidFolder": "values-pa",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "pa"
+  },
+  {
+    "tag": "gu",
+    "nativeName": "ગુજરાતી",
+    "englishName": "Gujarati",
+    "androidFolder": "values-gu",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "gu"
+  },
+  {
+    "tag": "ta",
+    "nativeName": "தமிழ்",
+    "englishName": "Tamil",
+    "androidFolder": "values-ta",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "ta"
+  },
+  {
+    "tag": "te",
+    "nativeName": "తెలుగు",
+    "englishName": "Telugu",
+    "androidFolder": "values-te",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "te"
+  },
+  {
+    "tag": "kn",
+    "nativeName": "ಕನ್ನಡ",
+    "englishName": "Kannada",
+    "androidFolder": "values-kn",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "kn"
+  },
+  {
+    "tag": "ml",
+    "nativeName": "മലയാളം",
+    "englishName": "Malayalam",
+    "androidFolder": "values-ml",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "ml"
+  },
+  {
+    "tag": "si",
+    "nativeName": "සිංහල",
+    "englishName": "Sinhala",
+    "androidFolder": "values-si",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "si"
+  },
+  {
+    "tag": "th",
+    "nativeName": "ไทย",
+    "englishName": "Thai",
+    "androidFolder": "values-th",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "th"
+  },
+  {
+    "tag": "lo",
+    "nativeName": "ລາວ",
+    "englishName": "Lao",
+    "androidFolder": "values-lo",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "lo"
+  },
+  {
+    "tag": "my",
+    "nativeName": "မြန်မာ",
+    "englishName": "Burmese",
+    "androidFolder": "values-my",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "my"
+  },
+  {
+    "tag": "km",
+    "nativeName": "ខ្មែរ",
+    "englishName": "Khmer",
+    "androidFolder": "values-km",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "km"
+  },
+  {
+    "tag": "zh-Hans",
+    "nativeName": "中文（简体）",
+    "englishName": "Chinese Simplified",
+    "androidFolder": "values-b+zh+Hans",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "zh-Hans"
+  },
+  {
+    "tag": "zh-Hant",
+    "nativeName": "中文（繁體）",
+    "englishName": "Chinese Traditional",
+    "androidFolder": "values-b+zh+Hant",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "zh-Hant"
+  },
+  {
+    "tag": "ja",
+    "nativeName": "日本語",
+    "englishName": "Japanese",
+    "androidFolder": "values-ja",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "ja"
+  },
+  {
+    "tag": "ko",
+    "nativeName": "한국어",
+    "englishName": "Korean",
+    "androidFolder": "values-ko",
+    "system": false,
+    "currentlyAvailable": false,
+    "webLocale": "ko"
+  }
+]

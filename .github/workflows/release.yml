@@ -1,0 +1,60 @@
+name: Prepare unsigned release
+
+# Preparation only: no tag creation, signing, GitHub Release or publication.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing main-history tag (vX.Y.Z or vX.Y.Z-rc.N)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-preparation
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate the tag against trusted main
+        id: release
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: bash scripts/check-release-tag.sh "$RELEASE_TAG" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+      - name: Check out the resolved release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ steps.release.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true
+      - name: Validate and build without signing credentials
+        run: |
+          python3 scripts/i18n_check.py --quiet
+          ./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleRelease --console=plain
+      - name: Hash the unsigned APK
+        working-directory: app/build/outputs/apk/release
+        run: sha256sum app-release-unsigned.apk > app-release-unsigned.apk.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unfurling-unsigned-${{ steps.release.outputs.version }}-${{ steps.release.outputs.sha }}
+          path: |
+            app/build/outputs/apk/release/app-release-unsigned.apk
+            app/build/outputs/apk/release/app-release-unsigned.apk.sha256
+          if-no-files-found: error
+          retention-days: 7

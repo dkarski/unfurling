@@ -1,0 +1,12 @@
+Unfurling for Kompakt
+Copyright 2026 Daniel Karski.
+Source code: Apache License, Version 2.0 (see LICENSE).
+The Unfurling name, logo and original illustrations are reserved separately.
+
+The application shell was adapted from Kompakt App Template and LifePoints,
+Copyright 2026 Daniel Karski, Apache License, Version 2.0.
+Modifications include the habit journal, local storage, appearance settings,
+file and QR exchange, camera scanning and English/Polish product text.
+
+Third-party library, font and icon attributions and license texts are available
+in Settings > About. Third-party material retains its original license.
