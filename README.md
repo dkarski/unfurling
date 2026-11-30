@@ -5,8 +5,8 @@ Made for the [Mudita Kompakt](https://mudita.com/products/phones/mudita-kompakt/
 
 <p>
   <img src="store/screenshots/01-journal.png" width="190" alt="A day in a synthetic habit journal">
-  <img src="store/screenshots/02-week.png" width="190" alt="A week of marked habit days">
-  <img src="store/screenshots/04-appearance.png" width="190" alt="Appearance options for journal marks">
+  <img src="store/screenshots/02-menu.png" width="190" alt="The menu with illustrated Day and Week choices">
+  <img src="store/screenshots/03-empty.png" width="190" alt="An empty journal with the Unfurling illustration and Add your first habit button">
   <img src="store/screenshots/05-data.png" width="190" alt="Export and import choices for journal data">
 </p>
 
