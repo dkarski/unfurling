@@ -21,8 +21,8 @@ Made for the [Mudita Kompakt](https://mudita.com/products/phones/mudita-kompakt/
 
 ## Install
 
-Download the APK from [GitHub Releases](https://github.com/dkarski/unfurling/releases/latest). To verify a download,
-see [SECURITY.md](SECURITY.md).
+Install Unfurling from [InkApps](https://inkapps.mudita.com/apps/896350bf-c16d-4b43-a850-7aa50ecd97a6) on your Kompakt, or download the APK from
+[GitHub Releases](https://github.com/dkarski/unfurling/releases/latest). To verify a download, see [SECURITY.md](SECURITY.md).
 
 Requires Android 12 or later.
 
