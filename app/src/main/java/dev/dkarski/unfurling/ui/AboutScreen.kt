@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -105,6 +106,8 @@ val AboutPage.title: Int
 @Composable
 fun AboutPageScreen(page: AboutPage, about: AboutInfo, contact: ContactState?, contentPadding: PaddingValues = PaddingValues(), onBack: () -> Unit = {}) {
     var document by rememberSaveable { mutableStateOf<String?>(null) }
+    // Held above the document switch, so closing a licence text returns to the same place in the list.
+    val listState = rememberLazyListState()
     val context = LocalContext.current
     val runtimeTitle = stringResource(R.string.runtime_libraries)
     val licenseTexts = listOf(Triple(stringResource(R.string.license_text, runtimeTitle), runtimeTitle, R.raw.license_runtime)) +
@@ -124,7 +127,7 @@ fun AboutPageScreen(page: AboutPage, about: AboutInfo, contact: ContactState?, c
         return
     }
     SecondaryLayout(stringResource(page.title), onBack) {
-    LazyColumnMMD(Modifier.fillMaxSize().padding(contentPadding), scrollStep = 3) {
+    LazyColumnMMD(Modifier.fillMaxSize().padding(contentPadding), state = listState, scrollStep = 3) {
         fun text(content: @Composable () -> Unit) = item { Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) { content() } }
         when (page) {
             AboutPage.Privacy -> {
@@ -152,7 +155,8 @@ fun AboutPageScreen(page: AboutPage, about: AboutInfo, contact: ContactState?, c
                 }
                 item { Spacer(Modifier.height(12.dp)) }
                 licenseTexts.forEach { (title, name, _) ->
-                    item { DottedDivider(Modifier.padding(start = 16.dp)); SettingsRow(title, onClick = { document = name }) }
+                    // SettingsRow pads only its end; the start comes from the list, as on Settings and About.
+                    item { Column(Modifier.padding(start = 16.dp)) { DottedDivider(); SettingsRow(title, onClick = { document = name }) } }
                 }
                 item { DottedDivider(Modifier.padding(start = 16.dp)) }
             }
