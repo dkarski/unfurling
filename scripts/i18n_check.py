@@ -5,6 +5,7 @@ Errors (exit code 1):
   - a language from data/AppLanguage.kt has no strings.xml, or a strings.xml has no language in the list
   - missing or extra keys, invalid XML
   - placeholders differ from English (%1$s, %2$s, %1$d ...)
+  - a key in scripts/i18n_short_labels.txt that is not a string
   - unescaped apostrophe (Android needs \\' or the whole text in double quotes), stray '@' or '?' at the start
 Warnings:
   - very long translations of short UI labels (risk of overflow on the 480x800 screen)
@@ -24,11 +25,17 @@ LANG_FILE = next((ROOT / "app/src/main/java").rglob("AppLanguage.kt"))
 # BCP 47 tag (as in AppLanguage.kt) -> values folder qualifier.
 SPECIAL = {"he": "iw", "id": "in", "zh-Hans": "b+zh+Hans", "zh-Hant": "b+zh+Hant", "fil": "b+fil"}
 # Short labels shown in tiles, tabs and buttons: warn when a translation is much longer than English.
+# These are the shared screens' labels; an app lists its own in scripts/i18n_short_labels.txt (one key per line,
+# "#" starts a comment), so this script stays the same in every app.
 SHORT_LABELS = {
-    "soon", "settings_title", "home_unit_life", "home_unit_players", "menu_continue", "menu_restart", "cancel",
-    "settings_vibration", "settings_section_app",
-    "coming_soon_copy", "settings_language", "language_system_default", "settings_about", "about_tip_jar",
+    "settings_title", "settings_vibration", "settings_section_app", "settings_language", "settings_about",
+    "language_system_default", "about_tip_jar", "back", "cancel",
 }
+APP_LABELS_FILE = ROOT / "scripts/i18n_short_labels.txt"
+APP_LABELS = set()
+if APP_LABELS_FILE.exists():
+    APP_LABELS = {line.split("#")[0].strip() for line in APP_LABELS_FILE.read_text(encoding="utf-8").splitlines()} - {""}
+SHORT_LABELS |= APP_LABELS
 PLACEHOLDER = re.compile(r"%(\d+\$)?[sd]")
 
 
@@ -57,6 +64,7 @@ def main() -> int:
     tags = re.findall(r'AppLanguage\("([^"]+)"', LANG_FILE.read_text(encoding="utf-8"))
     source = load(RES / "values/strings.xml")
     errors, warnings = [], []
+    errors += [f"{APP_LABELS_FILE.name}: no string named {key}" for key in sorted(APP_LABELS - set(source))]
 
     expected_dirs = {qualifier(t) for t in tags}
     for d in sorted(p.parent.name for p in RES.glob("values-*/strings.xml")):

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Shared environment for project scripts. Sourced, not executed.
 # Uses Android Studio's bundled JBR (arm64) instead of the system x86_64 JDK,
-# and the SDK's platform-tools adb instead of the old one in /usr/local/bin.
+# and the SDK's platform-tools adb instead of an old one elsewhere on PATH.
 
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 export JAVA_HOME="${KOMPAKT_JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}"
@@ -12,12 +12,19 @@ export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export PROJECT_ROOT
 
-# App identity. scripts/init-app.sh rewrites these values when a new app is created from the template.
+# App identity: application id and slug, set once when the app is created from the template.
 APP_ID="dev.dkarski.unfurling"
 export APP_SLUG="unfurling-kompakt"
-export DEBUG_APP_ID="${DEBUG_APP_ID:-$APP_ID.debug}" # dbtest.sh: DEBUG_APP_ID=$APP_ID.test to leave the journal app alone
+export DEBUG_APP_ID="${DEBUG_APP_ID:-$APP_ID.debug}" # UI tests: DEBUG_APP_ID=$APP_ID.test leaves the .debug data alone
+export TEST_APP_ID="$APP_ID.test" # gradlew -PtestInstall and minifiedTest
 export RELEASE_APP_ID="$APP_ID"
 export MAIN_ACTIVITY="$APP_ID.MainActivity"
+
+# With an emulator and a phone connected at once, target the physical Kompakt unless ANDROID_SERIAL is set.
+if [[ -z "${ANDROID_SERIAL:-}" ]]; then
+  PHYSICAL="$(adb devices 2>/dev/null | awk 'NR>1 && $2=="device" && $1 !~ /^emulator-/ {print $1; exit}')"
+  [[ -n "$PHYSICAL" ]] && export ANDROID_SERIAL="$PHYSICAL"
+fi
 
 # Fails with a clear message when no device/emulator is connected.
 require_device() {

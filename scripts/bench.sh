@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Measure cold start, memory and APK size of an installed app on the device.
 # Usage: scripts/bench.sh [package] [activity] [runs]
-#   defaults: the disposable .test build, 10 runs.
+#   defaults: the disposable .test app, 10 runs. For release-mode numbers install it as
+#   ./gradlew :app:installMinifiedTest first. Never .debug: it may hold the developer's own data.
 # Compare with a Views baseline by passing its package/activity.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
-PKG="${1:-$APP_ID.test}"
-[[ "$PKG" != *.debug ]] || { echo "Refusing to access a real debug journal" >&2; exit 1; }
+PKG="${1:-$TEST_APP_ID}"
+[[ "$PKG" != *.debug ]] || { echo "Refusing to measure .debug: it may hold real data. Use the .test app." >&2; exit 1; }
 require_device
+
 ACT="${2:-$MAIN_ACTIVITY}"
 RUNS="${3:-10}"
 
