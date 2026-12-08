@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.mudita.mmd.components.buttons.ButtonDefaultsMMD
 import com.mudita.mmd.components.buttons.ButtonMMD
 import com.mudita.mmd.components.buttons.OutlinedButtonMMD
 import com.mudita.mmd.components.text.TextMMD
@@ -89,9 +91,13 @@ private val SmallPadding = PaddingValues(horizontal = 14.dp)
 /** With the top bar's own padding the button ends 16 dp from the edge. */
 private val HeaderEnd = 12.dp
 
-/** MMD draws buttons in Lato Black. */
+/**
+ * MMD draws buttons in Lato Black, in the button text style (labelLarge). The dotted button uses the same label, so a
+ * button keeps its size when it becomes unavailable and nothing beside it moves.
+ */
 @Composable
-private fun Label(text: String) = TextMMD(text, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun Label(text: String) =
+    TextMMD(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
 @Composable
 private fun LeadingIcon(@DrawableRes icon: Int) {
@@ -99,18 +105,22 @@ private fun LeadingIcon(@DrawableRes icon: Int) {
     Spacer(Modifier.width(8.dp))
 }
 
-/** Takes the place of a button that cannot be used now: nothing moves, and no grey, which E Ink refreshes badly. */
+/**
+ * Takes the place of a button that cannot be used now: nothing moves, and no grey, which E Ink refreshes badly.
+ * Same minimum size, padding and label as the MMD button it replaces.
+ */
 @Composable
 private fun DottedButton(text: String, @DrawableRes icon: Int?, modifier: Modifier, padding: PaddingValues = PaddingValues(horizontal = 16.dp)) {
     val ink = MaterialTheme.colorScheme.onBackground
     Box(
-        modifier.drawBehind { drawDottedBox(ink, Offset.Zero, size, 8.dp) }
+        modifier.defaultMinSize(ButtonDefaultsMMD.minWidth, ButtonDefaultsMMD.minHeight)
+            .drawBehind { drawDottedBox(ink, Offset.Zero, size, ButtonDefaultsMMD.buttonCornerRadius) }
             .clearAndSetSemantics { contentDescription = text; role = Role.Button; disabled() },
         contentAlignment = Alignment.Center,
     ) {
         Row(Modifier.padding(padding), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) LeadingIcon(icon)
-            TextMMD(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Label(text)
         }
     }
 }
