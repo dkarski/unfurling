@@ -117,6 +117,21 @@ def _put(local, remote):
     adb("shell", "rm", "/data/local/tmp/x")
 
 
+def reset(language=None, vibration=None):
+    """Clears the .test app and writes its settings (data/SettingsStore.kt): language tag, vibration."""
+    adb("shell", "pm", "clear", APP)
+    entries = []
+    if language is not None:
+        entries.append(f'    <string name="language">{language}</string>')
+    if vibration is not None:
+        entries.append(f'    <boolean name="vibration" value="{str(vibration).lower()}" />')
+    if entries:
+        with tempfile.TemporaryDirectory() as tmp:
+            prefs = Path(tmp) / "settings.xml"
+            prefs.write_text("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n" + "\n".join(entries) + "\n</map>\n")
+            _put(prefs, "shared_prefs/settings.xml")
+
+
 def seed(habits, archived=(), polish=False, days=60):
     """Replaces the test journal: (name, icon key or None, share of days done)."""
     start(); kill()  # creates the database of the current version
