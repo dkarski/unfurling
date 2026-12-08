@@ -22,6 +22,7 @@ can override the defaults. The build targets Java 17 and Android API 31 or later
 ```sh
 source scripts/env.sh
 python3 scripts/i18n_check.py --quiet
+python3 scripts/launcher_icon.py check   # themed icon: the monochrome layer must be the mark alone
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug -PtestInstall
 ```
 

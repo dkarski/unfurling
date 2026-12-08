@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome layer for themed icons (Android 13+): the mark of ic_launcher_foreground without its frame.
+     Launchers take only the alpha of this layer, so a frame with a fill would paint the whole icon solid.
+     Keep the mark in step with ic_launcher_foreground.xml. Check: python3 scripts/launcher_icon.py check -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M48,80 C48,67 43,57 43,47" android:strokeColor="#000000" android:strokeWidth="2"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M43,47 L43.13,45.93 L43.33,44.88 L43.61,43.85 L43.96,42.85 L44.37,41.89 L44.86,40.96 L45.4,40.07 L46.01,39.24 L46.67,38.45 L47.38,37.72 L48.13,37.04 L48.93,36.43 L49.77,35.88 L50.63,35.39 L51.53,34.97 L52.44,34.62 L53.38,34.34 L54.32,34.12 L55.27,33.98 L56.23,33.91 L57.18,33.9 L58.12,33.96 L59.04,34.1 L59.95,34.29 L60.84,34.55 L61.7,34.87 L62.53,35.25 L63.32,35.69 L64.08,36.18 L64.79,36.72 L65.45,37.3 L66.07,37.93 L66.64,38.59 L67.15,39.29 L67.61,40.02 L68.01,40.77 L68.35,41.55 L68.63,42.34 L68.85,43.15 L69.02,43.96 L69.12,44.78 L69.16,45.59 L69.14,46.4 L69.07,47.2 L68.94,47.98 L68.75,48.75 L68.51,49.5 L68.22,50.22 L67.88,50.91 L67.49,51.57 L67.06,52.2 L66.59,52.78 L66.08,53.33 L65.54,53.83 L64.97,54.29 L64.37,54.71 L63.75,55.07 L63.11,55.39 L62.46,55.65 L61.79,55.87 L61.11,56.03 L60.44,56.15 L59.76,56.21 L59.08,56.22 L58.41,56.19 L57.75,56.1 L57.11,55.97 L56.48,55.8 L55.88,55.58 L55.3,55.32 L54.74,55.02 L54.21,54.69 L53.72,54.32 L53.25,53.92 L52.82,53.49 L52.43,53.04 L52.08,52.56 L51.76,52.07 L51.49,51.55 L51.26,51.03 L51.06,50.5 L50.91,49.95 L50.8,49.41 L50.74,48.87 L50.71,48.32 L50.72,47.79 L50.77,47.26 L50.86,46.74 L50.99,46.24 L51.15,45.76 L51.34,45.29 L51.57,44.85 L51.82,44.42 L52.1,44.03 L52.4,43.66 L52.73,43.32 L53.08,43 L53.44,42.72 L53.82,42.47 L54.21,42.25 L54.62,42.07 L55.02,41.91 L55.44,41.79 L55.85,41.71 L56.26,41.65 L56.67,41.63 L57.08,41.63 L57.47,41.67 L57.86,41.73 L58.23,41.83 L58.59,41.95 L58.94,42.09 L59.26,42.25 L59.57,42.44 L59.86,42.65 L60.13,42.87 L60.37,43.11 L60.59,43.36 L60.79,43.63 L60.96,43.9 L61.11,44.18 L61.23,44.47 L61.33,44.76 L61.41,45.05 L61.46,45.33 L61.49,45.62 L61.49,45.9 L61.47,46.17 L61.44,46.44 L61.38,46.7 L61.3,46.94 L61.21,47.17 L61.1,47.39 L60.98,47.6 L60.84,47.78 L60.69,47.96 L60.54,48.11 L60.37,48.25 L60.2,48.37 L60.02,48.47" android:strokeColor="#000000" android:strokeWidth="2"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

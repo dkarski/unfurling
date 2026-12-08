@@ -27,6 +27,11 @@ E Ink 4.3" 800×480, no Google services). Real-device behaviour beats emulator b
 - No animations, transitions, ripples, spinners or auto-refreshing content. Loading states are static.
 - Prefer paging/jump scrolling over smooth scrolling; avoid state changes that redraw the whole screen.
 - Do not intercept long-press Home (system screen refresh) or the control button (task manager).
+- Launcher icon: `mipmap-anydpi/ic_launcher.xml` has two layers that must not share a file. `<foreground>` is the icon
+  as shown on the phone. `<monochrome>` (`drawable/ic_launcher_monochrome.xml`) is used by themed icons (Android 13+),
+  which take only its alpha: it must be the mark alone, without a filled frame, or the icon turns into one solid shape.
+  When the launcher mark changes, change the monochrome file with it and run `python3 scripts/launcher_icon.py check`
+  (also in CI). The store icon is a separate file with no frame at all (`store/`, `scripts/store_icon.py`).
 
 ## Code style
 - Screens are stateless composables (state down, events up) with a `@Preview`.

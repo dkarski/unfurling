@@ -32,6 +32,8 @@ jobs:
         run: python3 scripts/i18n_check.py --quiet
       - name: Check store icon
         run: python3 scripts/store_icon.py check
+      - name: Check launcher icon
+        run: python3 scripts/launcher_icon.py check
       # .test is safe to install beside a real journal. Release remains unsigned: no secrets are needed.
       - name: Lint, test and build
         run: ./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease -PtestInstall --console=plain
