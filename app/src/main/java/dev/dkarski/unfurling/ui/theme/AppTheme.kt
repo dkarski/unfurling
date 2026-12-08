@@ -18,13 +18,16 @@ import com.mudita.mmd.eInkColorScheme
 import com.mudita.mmd.white
 
 /**
- * Single source of the app's colours. MMD's E Ink scheme, black on white. Components read
- * colours from [MaterialTheme.colorScheme];
- * never from hard-coded values. Only pure black and white are used (E Ink).
+ * Single source of the app's colours. Components read colours from [MaterialTheme.colorScheme] (plus the helpers
+ * below), never from hard-coded values. Only pure black and white are used (E Ink): a control that
+ * cannot be used is drawn dotted (see components/AppButton.kt), not grey.
  */
 val AppColors: ColorScheme = eInkColorScheme
 
-/** MMD has no dark scheme: its E Ink scheme with black and white swapped. From Dice Roller. */
+/**
+ * MMD has no dark scheme: its E Ink scheme with black and white swapped (still pure 1-bit). An app that offers a dark
+ * theme passes `dark` to [AppTheme] and to `MainActivity.applySystemBars`, and stores the choice in its settings.
+ */
 val DarkColors: ColorScheme = eInkColorScheme.run {
     copy(
         primary = primary.inverted(), onPrimary = onPrimary.inverted(),
@@ -55,7 +58,7 @@ private fun Color.inverted(): Color = when (this) {
 
 fun appColors(dark: Boolean): ColorScheme = if (dark) DarkColors else AppColors
 
-/** Border width shared by tiles, outlined buttons and counter controls. */
+/** Border width shared by outlined buttons and other outlined controls. */
 val BorderWidth = 2.dp
 
 /** Outline in the scheme's colour (MMD's OutlinedButton border is hard-coded). */

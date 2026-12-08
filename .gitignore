@@ -10,7 +10,24 @@ local.properties
 captures/
 dist/
 screenshots/
-backups/
+!store/screenshots/
+*.apk
+*.idsig
+
+# Secrets: signing keys and credentials never belong in Git.
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+
+# Local notes for coding agents (AGENTS.md says to read them).
+AGENTS.local.md
+CLAUDE.local.md
 
 __pycache__/
 *.py[cod]
+
+# Local backups (for example of a journal), never in Git.
+backups/
