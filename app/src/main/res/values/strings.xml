@@ -289,4 +289,8 @@
         <item quantity="one">A4 · %1$d page</item>
         <item quantity="other">A4 · %1$d pages</item>
     </plurals>
+    <string name="print_blank_month">Month: ____________________</string>
+    <string name="print_blank_week">Week: ____________________</string>
+    <string name="print_blank_day">Date: ____________________</string>
+    <string name="print_job_name">Unfurling printout</string>
 </resources>

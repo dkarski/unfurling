@@ -70,8 +70,17 @@ class MainActivity : ComponentActivity() {
 
     /** Applies the app language chosen in Settings (or keeps the system language). */
     override fun attachBaseContext(newBase: Context) {
+        systemContext = newBase
         super.attachBaseContext(AppLocale.wrap(newBase))
     }
+
+    /**
+     * The context the system gave this activity, before the language wrapper: its services know the activity. The wrapped
+     * one does not, and PrintManager then refuses to print ("Can print only from an activity").
+     */
+    private var systemContext: Context? = null
+
+    fun printManager(): android.print.PrintManager? = systemContext?.getSystemService(android.print.PrintManager::class.java)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

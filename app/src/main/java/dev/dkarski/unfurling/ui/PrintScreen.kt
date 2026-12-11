@@ -189,7 +189,7 @@ private fun kindName(kind: PrintKind) = when (kind) {
 }
 
 /** The period with its year, in the words of the language (ICU skeletons). */
-private fun periodLabel(kind: PrintKind, start: LocalDate, locale: Locale): String = when (kind) {
+internal fun periodLabel(kind: PrintKind, start: LocalDate, locale: Locale): String = when (kind) {
     PrintKind.Month -> formatDate(start, "yMMMM", locale)
     PrintKind.Day -> formatDate(start, "yMMMEd", locale)
     PrintKind.Week -> {

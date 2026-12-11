@@ -24,6 +24,11 @@ import dev.dkarski.unfurling.data.AppLanguages
 import dev.dkarski.unfurling.data.Habit
 import dev.dkarski.unfurling.data.Journal
 import dev.dkarski.unfurling.data.PrintSettings
+import dev.dkarski.unfurling.data.PrintKind
+import dev.dkarski.unfurling.print.SheetPrint
+import dev.dkarski.unfurling.print.SheetWords
+import dev.dkarski.unfurling.print.buildSheet
+import java.time.format.TextStyle
 import dev.dkarski.unfurling.data.monday
 import dev.dkarski.unfurling.data.shownDate
 import dev.dkarski.unfurling.ui.details.HabitDetailsScreen
@@ -179,7 +184,17 @@ fun App(
                 Screen.Print -> PrintScreen(
                     printSettings, today, journal.habits.orEmpty().size,
                     onChange = { printSettings = it },
-                    onPrint = { /* TASK-2: the sheet and the system print dialog come in the next slice */ },
+                    onPrint = {
+                        val habits = journal.habits.orEmpty()
+                        val locale = context.resources.configuration.locales[0]
+                        val words = SheetWords(
+                            periodTitle = { kind, start -> periodLabel(kind, start, locale) },
+                            blankTitle = { context.getString(when (it) { PrintKind.Month -> R.string.print_blank_month; PrintKind.Week -> R.string.print_blank_week; PrintKind.Day -> R.string.print_blank_day }) },
+                            weekday = { it.getDisplayName(TextStyle.SHORT, locale) },
+                        )
+                        val pages = buildSheet(printSettings, habits.map { it.name }, { i, day -> journal.isDone(habits[i].id, day) }, words)
+                        SheetPrint.start(context, (context as? dev.dkarski.unfurling.MainActivity)?.printManager(), context.getString(R.string.print_job_name), pages)
+                    },
                     onBack = back,
                 )
                 Screen.Manage -> ManageScreen(
