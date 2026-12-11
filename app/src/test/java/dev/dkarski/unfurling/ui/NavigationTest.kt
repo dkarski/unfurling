@@ -5,7 +5,7 @@ import org.junit.Test
 
 class NavigationTest {
     @Test fun `ordinary mobile returns keep the menu as the parent`() {
-        listOf(Screen.Manage, Screen.Archived, Screen.Settings).forEach {
+        listOf(Screen.Manage, Screen.Archived, Screen.Settings, Screen.Print).forEach {
             assertEquals(Screen.Menu, it.parent(Screen.Manage, Screen.Manage))
         }
         assertEquals(Screen.Week, Screen.Menu.parent(Screen.Manage, Screen.Manage))

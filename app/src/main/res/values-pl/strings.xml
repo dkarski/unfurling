@@ -259,4 +259,34 @@
     <string name="first_use_history">Dotknij ikony, aby zobaczyć historię.</string>
     <string name="first_use_mark">Zaznacz pole, gdy wykonasz nawyk.</string>
     <string name="first_use_dismiss">Rozumiem</string>
+    <string name="menu_print">Drukowanie</string>
+    <string name="print_title">Drukowanie</string>
+    <string name="print_action">Drukuj</string>
+    <string name="print_view_month">Miesiąc</string>
+    <string name="print_dates">Datowanie</string>
+    <string name="print_dated">Z datami</string>
+    <string name="print_universal">Uniwersalne</string>
+    <string name="print_period">Okres</string>
+    <string name="print_count_month">Liczba miesięcy</string>
+    <string name="print_count_week">Liczba tygodni</string>
+    <string name="print_count_day">Liczba dni</string>
+    <string name="print_count_copies">Liczba kopii</string>
+    <string name="print_fewer">%1$s: mniej</string>
+    <string name="print_more">%1$s: więcej</string>
+    <string name="print_earlier">Wcześniej</string>
+    <string name="print_later">Później</string>
+    <string name="print_entries">Wpisy</string>
+    <string name="print_empty">Puste pola</string>
+    <string name="print_history">Z historią</string>
+    <string name="print_habits">Nawyki</string>
+    <string name="print_current">Aktualne</string>
+    <string name="print_blank_rows">Puste wiersze</string>
+    <string name="print_rows">Liczba wierszy</string>
+    <string name="print_format">Format dziennika</string>
+    <plurals name="print_pages">
+        <item quantity="one">A4 · %1$d strona</item>
+        <item quantity="few">A4 · %1$d strony</item>
+        <item quantity="many">A4 · %1$d stron</item>
+        <item quantity="other">A4 · %1$d strony</item>
+    </plurals>
 </resources>

@@ -23,6 +23,7 @@ import dev.dkarski.unfurling.R
 import dev.dkarski.unfurling.data.AppLanguages
 import dev.dkarski.unfurling.data.Habit
 import dev.dkarski.unfurling.data.Journal
+import dev.dkarski.unfurling.data.PrintSettings
 import dev.dkarski.unfurling.data.monday
 import dev.dkarski.unfurling.data.shownDate
 import dev.dkarski.unfurling.ui.details.HabitDetailsScreen
@@ -30,7 +31,7 @@ import dev.dkarski.unfurling.ui.components.SecondaryLayout
 import dev.dkarski.unfurling.ui.style.AppStyle
 import java.time.LocalDate
 
-enum class Screen { Week, Menu, Manage, Reorder, Archived, HabitForm, IconPicker, ConfirmArchive, ConfirmDelete, Settings, Data, Appearance, Language, About, AboutPrivacy, AboutTerms, AboutLicenses, TipJar, Calendar, Details }
+enum class Screen { Week, Menu, Manage, Reorder, Archived, HabitForm, IconPicker, ConfirmArchive, ConfirmDelete, Settings, Data, Appearance, Language, About, AboutPrivacy, AboutTerms, AboutLicenses, TipJar, Calendar, Details, Print }
 
 /** Ordinary mobile returns go through Menu; forms and confirmations keep their entry context. */
 internal fun Screen.parent(formParent: Screen, removeParent: Screen): Screen? = when (this) {
@@ -42,7 +43,7 @@ internal fun Screen.parent(formParent: Screen, removeParent: Screen): Screen? = 
     Screen.IconPicker -> Screen.HabitForm
     Screen.ConfirmArchive -> removeParent
     Screen.ConfirmDelete -> Screen.Archived
-    Screen.Archived, Screen.Settings -> Screen.Menu
+    Screen.Archived, Screen.Settings, Screen.Print -> Screen.Menu
     Screen.Data, Screen.Appearance, Screen.Language, Screen.About, Screen.TipJar -> Screen.Settings
     Screen.AboutPrivacy, Screen.AboutTerms, Screen.AboutLicenses -> Screen.About
 }
@@ -111,6 +112,8 @@ fun App(
     val today = journal.today
     var dateToday by rememberSaveable { mutableLongStateOf(today.toEpochDay()) } // the day for which [date] was chosen
     var date by rememberSaveable { mutableLongStateOf(today.toEpochDay()) } // the shown day; the week view shows its week
+    // Print starts from the defaults on every visit (owner 27.11); it lives only while the app is open.
+    var printSettings by remember { mutableStateOf(PrintSettings.initial(today)) }
     if (dateToday != today.toEpochDay()) {
         date = shownDate(LocalDate.ofEpochDay(date), LocalDate.ofEpochDay(dateToday), today, wholeWeek = view == JournalView.Week).toEpochDay()
         dateToday = today.toEpochDay()
@@ -170,7 +173,14 @@ fun App(
                     view, onView = { onViewChange(it); screen = Screen.Week },
                     onManage = { screen = Screen.Manage },
                     onArchived = { screen = Screen.Archived },
+                    onPrint = { printSettings = PrintSettings.initial(today); screen = Screen.Print },
                     onSettings = { screen = Screen.Settings }, back,
+                )
+                Screen.Print -> PrintScreen(
+                    printSettings, today, journal.habits.orEmpty().size,
+                    onChange = { printSettings = it },
+                    onPrint = { /* TASK-2: the sheet and the system print dialog come in the next slice */ },
+                    onBack = back,
                 )
                 Screen.Manage -> ManageScreen(
                     journal.habits.orEmpty(), selected,
