@@ -1,5 +1,8 @@
 package dev.dkarski.unfurling.data
 
+import dev.dkarski.unfurling.ui.style.AppStyle
+import dev.dkarski.unfurling.ui.style.HabitLayout
+import dev.dkarski.unfurling.ui.style.Scale
 import java.time.LocalDate
 import org.junit.Test
 import org.junit.Assert.assertEquals
@@ -32,9 +35,20 @@ class PrintSettingsTest {
 
     @Test fun pagesFollowRowsAndCount() {
         val s = PrintSettings.initial(today).copy(count = 2)
-        assertEquals(2, s.pageCount(10))
-        assertEquals(4, s.pageCount(17)) // 17 habits need two pages in a month
-        assertEquals(2, s.pageCount(0))
-        assertEquals(2, s.copy(blank = true).pageCount(40))
+        val l = AppStyle()
+        assertEquals(2, s.pageCount(10, l))
+        assertEquals(4, s.pageCount(17, l)) // 17 habits need two pages in a month at size L
+        assertEquals(2, s.pageCount(0, l))
+        assertEquals(2, s.copy(blank = true).pageCount(40, l))
+    }
+
+    @Test fun rowsPerPageFollowTheLook() {
+        val month = PrintSettings.initial(today)
+        assertEquals(16, PrintSettings.rowsPerPage(PrintKind.Month, AppStyle()))
+        assertEquals(18, PrintSettings.rowsPerPage(PrintKind.Week, AppStyle()))
+        assertEquals(24, PrintSettings.rowsPerPage(PrintKind.Month, AppStyle(scale = Scale.S)))
+        assertEquals(9, PrintSettings.rowsPerPage(PrintKind.Month, AppStyle(layout = HabitLayout.Named)))
+        assertEquals(1, month.pageCount(12, AppStyle(scale = Scale.Max)))
+        assertEquals(2, month.pageCount(13, AppStyle(scale = Scale.Max)))
     }
 }

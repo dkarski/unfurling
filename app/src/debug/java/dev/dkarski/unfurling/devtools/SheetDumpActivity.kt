@@ -11,7 +11,12 @@ import dev.dkarski.unfurling.print.SheetPainter
 import dev.dkarski.unfurling.print.buildSheet
 import dev.dkarski.unfurling.print.sheetFonts
 import dev.dkarski.unfurling.print.sheetWords
+import dev.dkarski.unfurling.ui.style.AppStyle
+import dev.dkarski.unfurling.ui.style.DoneMark
+import dev.dkarski.unfurling.ui.style.HabitLayout
+import dev.dkarski.unfurling.ui.style.Scale
 import dev.dkarski.unfurling.ui.style.habitIconRes
+import dev.dkarski.unfurling.ui.style.savedOr
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -50,7 +55,12 @@ class SheetDumpActivity : Activity() {
             repeat(c.optInt("back", 0)) { settings = settings.copy(start = PrintSettings.step(kind, settings.start, -1)) }
             // The fixture's entries: done when (habit + epochDay) % 3 != 0 over the 25 days before today and today.
             val done = { habit: Int, day: LocalDate -> day <= today && day >= today.minusDays(25) && (habit + day.toEpochDay()) % 3 != 0L }
-            val pages = buildSheet(settings, names.map { SheetHabit(it, null) }, done, words)
+            val look = c.optJSONObject("appearance")
+            val style = AppStyle(
+                layout = savedOr(look?.optString("layout"), HabitLayout.Boxes), scale = savedOr(look?.optString("scale"), Scale.L), mark = savedOr(look?.optString("mark"), DoneMark.Fill),
+            )
+            val iconKeys = c.optString("icons").takeIf { it.isNotEmpty() }?.let { key -> spec.getJSONObject("icons").getJSONArray(key).let { a -> List(a.length()) { a.getString(it) } } }
+            val pages = buildSheet(settings, names.mapIndexed { i, name -> SheetHabit(name, iconKeys?.getOrNull(i)) }, style, done, words)
             val landscape = pages.first().landscape
             val media = PrintAttributes.MediaSize.ISO_A4.let { if (landscape) it.asLandscape() else it.asPortrait() }
             val attributes = PrintAttributes.Builder().setMediaSize(media).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build()

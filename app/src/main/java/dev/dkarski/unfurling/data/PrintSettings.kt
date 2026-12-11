@@ -1,5 +1,6 @@
 package dev.dkarski.unfurling.data
 
+import dev.dkarski.unfurling.ui.style.AppStyle
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -38,8 +39,8 @@ data class PrintSettings(
             PrintKind.Day -> shown.plusDays(by.toLong())
         }
 
-        /** Rows one page holds: the default size (L) of the sheet, Month 16, Day and Week 18 (WEB Paper.tsx). */
-        fun rowsPerPage(kind: PrintKind): Int = if (kind.landscape) 16 else 18
+        /** Habits one page holds in this format and look (WEB `rowsPerPage`). */
+        fun rowsPerPage(kind: PrintKind, style: AppStyle): Int = SheetMetrics.rowsPerPage(kind.landscape, style.scale, style.layout)
     }
 
     /** Days of the period starting at [from]; a universal sheet has no dates, only the longest period's columns. */
@@ -58,8 +59,9 @@ data class PrintSettings(
         get() = List(count) { i -> if (dated) days(step(kind, start, i)) else universalDays }
 
     /** Pages of the whole printout for [habits] shown habits (the rows when blank). A period needs one page at least. */
-    fun pageCount(habits: Int): Int {
-        val shown = if (blank) minOf(rows, rowsPerPage(kind)) else habits
-        return count * maxOf(1, (shown + rowsPerPage(kind) - 1) / rowsPerPage(kind))
+    fun pageCount(habits: Int, style: AppStyle): Int {
+        val perPage = rowsPerPage(kind, style)
+        val shown = if (blank) minOf(rows, perPage) else habits
+        return count * maxOf(1, (shown + perPage - 1) / perPage)
     }
 }

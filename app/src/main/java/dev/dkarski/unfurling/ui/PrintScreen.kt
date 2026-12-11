@@ -51,6 +51,7 @@ import dev.dkarski.unfurling.ui.components.AppOutlinedButton
 import dev.dkarski.unfurling.ui.components.DottedDivider
 import dev.dkarski.unfurling.ui.components.SecondaryLayout
 import dev.dkarski.unfurling.ui.components.drawDottedBox
+import dev.dkarski.unfurling.ui.style.AppStyle
 import dev.dkarski.unfurling.ui.theme.AppTheme
 import dev.dkarski.unfurling.ui.theme.outlineBorder
 import android.icu.text.DateIntervalFormat
@@ -73,6 +74,7 @@ fun PrintScreen(
     settings: PrintSettings,
     today: LocalDate,
     habitCount: Int,
+    style: AppStyle,
     onChange: (PrintSettings) -> Unit,
     onPrint: () -> Unit,
     onBack: () -> Unit,
@@ -82,7 +84,7 @@ fun PrintScreen(
     val noHabits = habitCount == 0
     // With no habit to print, only blank rows make sense.
     val blank = settings.blank || noHabits
-    val capacity = PrintSettings.rowsPerPage(settings.kind)
+    val capacity = PrintSettings.rowsPerPage(settings.kind, style)
     val rows = minOf(settings.rows, capacity)
     val toggle = { setting: Setting -> active = if (active == setting) null else setting }
     val choose = { change: PrintSettings -> onChange(change); active = null }
@@ -169,7 +171,7 @@ fun PrintScreen(
             }
             DottedDivider()
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)) {
-                val pages = settings.copy(blank = blank, rows = rows).pageCount(habitCount)
+                val pages = settings.copy(blank = blank, rows = rows).pageCount(habitCount, style)
                 TextMMD(
                     pluralStringResource(R.plurals.print_pages, pages, pages),
                     Modifier.fillMaxWidth().padding(bottom = 8.dp), textAlign = TextAlign.Center,
@@ -300,5 +302,5 @@ private fun StepButton(@DrawableRes icon: Int?, description: String, enabled: Bo
 @Composable
 private fun PrintPreview() {
     val today = LocalDate.of(2026, 12, 10)
-    AppTheme { PrintScreen(PrintSettings.initial(today), today, 5, {}, {}, {}) }
+    AppTheme { PrintScreen(PrintSettings.initial(today), today, 5, AppStyle(), {}, {}, {}) }
 }

@@ -183,13 +183,13 @@ fun App(
                     onSettings = { screen = Screen.Settings }, back,
                 )
                 Screen.Print -> PrintScreen(
-                    printSettings, today, journal.habits.orEmpty().size,
+                    printSettings, today, journal.habits.orEmpty().size, style,
                     onChange = { printSettings = it },
                     onPrint = {
                         val habits = journal.habits.orEmpty()
                         val locale = context.resources.configuration.locales[0]
                         val words = sheetWords(locale) { context.getString(when (it) { PrintKind.Month -> R.string.print_blank_month; PrintKind.Week -> R.string.print_blank_week; PrintKind.Day -> R.string.print_blank_day }) }
-                        val pages = buildSheet(printSettings, habits.map { SheetHabit(it.name, it.icon) }, { i, day -> journal.isDone(habits[i].id, day) }, words)
+                        val pages = buildSheet(printSettings, habits.map { SheetHabit(it.name, it.icon) }, style, { i, day -> journal.isDone(habits[i].id, day) }, words)
                         SheetPrint.start(context, (context as? dev.dkarski.unfurling.MainActivity)?.printManager(), context.getString(R.string.print_job_name), pages)
                     },
                     onBack = back,
