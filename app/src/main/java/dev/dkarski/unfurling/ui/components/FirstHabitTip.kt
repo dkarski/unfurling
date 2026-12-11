@@ -38,13 +38,31 @@ fun FirstHabitTip(style: AppStyle, weekDay: Int?, onDismiss: () -> Unit) {
                 }
             fun leader(x: Float, direction: Float) {
                 val path = Path().apply {
-                    moveTo(x, 0f); lineTo(x, 32.dp.toPx())
+                    moveTo(x, 0f)
+                    lineTo(x, 32.dp.toPx())
                     quadraticTo(x, 43.dp.toPx(), x + direction * 11.dp.toPx(), 43.dp.toPx())
                     lineTo(x + direction * 24.dp.toPx(), 43.dp.toPx())
                 }
                 drawPath(path, ink, style = Stroke(1.dp.toPx()))
             }
-            leader(icon, 1f); leader(field, -1f)
+            if (weekDay == null) {
+                leader(icon, 1f)
+                leader(field, -1f)
+            } else {
+                // The first day can be close to the icon. Keep the curves ordered as they fan out to the captions.
+                fun weekLeader(start: Float, end: Float) {
+                    val path = Path().apply {
+                        moveTo(start, 0f)
+                        cubicTo(start, 22.dp.toPx(), end, 21.dp.toPx(), end, 43.dp.toPx())
+                    }
+                    drawPath(path, ink, style = Stroke(1.dp.toPx()))
+                }
+                val iconStart = if (style.layout == HabitLayout.Named) {
+                    minOf(icon, field - 8.dp.toPx()).coerceAtLeast(16.dp.toPx())
+                } else icon
+                weekLeader(iconStart, size.width * 0.24f)
+                weekLeader(field, size.width * 0.76f)
+            }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             TextMMD(stringResource(R.string.first_use_history), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
