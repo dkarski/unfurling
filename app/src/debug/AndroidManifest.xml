@@ -4,6 +4,7 @@
     <application>
         <!-- Only for adb. -->
         <activity android:name=".devtools.DevActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay" />
+        <activity android:name=".devtools.SheetDumpActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay" />
         <activity android:name=".devtools.ScanTestActivity" android:exported="true" android:screenOrientation="portrait" />
     </application>
 </manifest>

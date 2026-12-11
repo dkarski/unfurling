@@ -10,6 +10,7 @@ import android.print.PrintDocumentAdapter
 import android.print.PrintDocumentInfo
 import android.print.PrintManager
 import android.print.pdf.PrintedPdfDocument
+import dev.dkarski.unfurling.ui.style.habitIconRes
 import java.io.FileOutputStream
 
 /**
@@ -31,6 +32,8 @@ object SheetPrint {
 
     private class Adapter(private val context: Context, private val name: String, private val pages: List<SheetPage>) : PrintDocumentAdapter() {
         private var attributes: PrintAttributes? = null
+        private val fonts = sheetFonts(context)
+        private fun icon(key: String) = habitIconRes(key)?.let { context.getDrawable(it)?.mutate() }
 
         override fun onLayout(old: PrintAttributes?, new: PrintAttributes, cancel: CancellationSignal?, callback: LayoutResultCallback, extras: Bundle?) {
             attributes = new
@@ -49,7 +52,7 @@ object SheetPrint {
                     if (cancel?.isCanceled == true) return callback.onWriteCancelled()
                     if (!range.covers(index)) return@forEachIndexed
                     val page = doc.startPage(index)
-                    SheetPainter.draw(page.canvas, sheet)
+                    SheetPainter.draw(page.canvas, sheet, fonts, ::icon)
                     doc.finishPage(page)
                 }
                 FileOutputStream(destination.fileDescriptor).use { doc.writeTo(it) }
@@ -63,4 +66,10 @@ object SheetPrint {
 
         private fun Array<out PageRange>.covers(index: Int) = any { it == PageRange.ALL_PAGES || index in it.start..it.end }
     }
+}
+
+/** Lato, regular and bold, from the resources MMD ships (merged into the app; found by name, the library's R is not exposed). */
+fun sheetFonts(context: Context): SheetFonts {
+    fun font(name: String) = context.resources.getFont(context.resources.getIdentifier(name, "font", context.packageName))
+    return SheetFonts(font("lato_regular"), font("lato_bold"))
 }
