@@ -46,6 +46,7 @@ class SheetDumpActivity : Activity() {
                 dated = c.optBoolean("dated", true), count = c.optInt("count", 1), history = c.optBoolean("history", false),
                 blank = c.optBoolean("blank", false), rows = c.optInt("rows", 3),
             )
+            repeat(c.optInt("forward", 0)) { settings = settings.copy(start = PrintSettings.step(kind, settings.start, 1)) }
             repeat(c.optInt("back", 0)) { settings = settings.copy(start = PrintSettings.step(kind, settings.start, -1)) }
             // The fixture's entries: done when (habit + epochDay) % 3 != 0 over the 25 days before today and today.
             val done = { habit: Int, day: LocalDate -> day <= today && day >= today.minusDays(25) && (habit + day.toEpochDay()) % 3 != 0L }
