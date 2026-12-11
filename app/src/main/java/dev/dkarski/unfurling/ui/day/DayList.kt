@@ -93,7 +93,8 @@ fun DayRow(
     val outer = when (layout) {
         HabitLayout.Band -> Modifier.padding(horizontal = 8.dp, vertical = 3.dp).clip(band).border(2.dp, colors.outline, band)
         HabitLayout.Grid -> Modifier.padding(horizontal = 8.dp)
-        else -> Modifier
+        // Plain lists keep the margin of the week rows, so an icon never touches the screen edge (Sheet runs to it on purpose).
+        else -> Modifier.padding(start = if (joined) 0.dp else metrics.margin)
     }
     val lines = 1.5.dp
     Column {
@@ -146,7 +147,7 @@ fun DayRow(
             }
         }
         // MMD lists: the separator runs from the text to the edge.
-        if (!joined) DottedDivider(Modifier.padding(start = metrics.iconColumn + 22.dp))
+        if (!joined) DottedDivider(Modifier.padding(start = metrics.margin + metrics.iconColumn + 22.dp))
     }
 }
 
