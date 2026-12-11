@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.WindowInsetsController
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -23,24 +25,45 @@ import dev.dkarski.unfurling.ui.theme.appColors
 class MainActivity : ComponentActivity() {
     private val journal get() = (application as HabitsApp).journal
 
-    /** Midnight, or a change of the clock or the time zone, while the app is on the screen. */
+    private val handler = Handler(Looper.getMainLooper())
+
+    /** The first second of the next day, while the app is on the screen (the broadcasts below can be late or missing). */
+    private val midnight = object : Runnable {
+        override fun run() {
+            journal.refreshToday()
+            arm()
+        }
+    }
+
+    private fun arm() {
+        handler.removeCallbacks(midnight)
+        handler.postDelayed(midnight, journal.millisToNextDay())
+    }
+
+    /** A change of the date, the clock or the time zone, and the screen coming back on (a sleeping phone misses midnight). */
     private val dayChange = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = journal.refreshToday()
+        override fun onReceive(context: Context, intent: Intent) {
+            journal.refreshToday()
+            arm()
+        }
     }
 
     override fun onStart() {
         super.onStart()
         journal.refreshToday()
+        arm()
         registerReceiver(
             dayChange,
             IntentFilter(Intent.ACTION_DATE_CHANGED).apply {
                 addAction(Intent.ACTION_TIME_CHANGED)
                 addAction(Intent.ACTION_TIMEZONE_CHANGED)
+                addAction(Intent.ACTION_SCREEN_ON)
             },
         )
     }
 
     override fun onStop() {
+        handler.removeCallbacks(midnight)
         unregisterReceiver(dayChange)
         super.onStop()
     }
