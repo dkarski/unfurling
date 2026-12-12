@@ -39,7 +39,7 @@ in a language the app does not offer.
 `docs/i18n/languages.json` lists 63 languages, each with its Android folder and web locale;
 `currentlyAvailable` marks those in the app. `python3 scripts/prepare_content.py` updates those flags.
 
-## Machine translation pipeline (local, not yet run for the other 61 languages)
+## Machine translation pipeline (all 61 languages translated by machine, unreviewed)
 
 `scripts/translate.py` keeps one source of truth for APK and WEB (`python3 scripts/translate.py --help`):
 `catalog` joins the English texts of both platforms into `docs/i18n/catalog.json` (a text is shared only when its
@@ -48,7 +48,8 @@ Dice Roller and the template; `translate TAG` asks the Claude API (`ANTHROPIC_AP
 texts, using `docs/i18n/glossary.json`; `generate TAG` writes `values-*/strings.xml` and the WEB
 `src/i18n/messages/<locale>.json` once a language is complete; `check` validates placeholders, tags, writing lines
 and plural categories (CLDR). Results are in `docs/i18n/translations/<tag>.json`. They are machine output and not
-linguistically reviewed. English and Polish stay hand-written.
+linguistically reviewed. English and Polish stay hand-written. `import TAG FILE.json` loads a translation made outside
+the API (validated like `translate`); new or changed English texts are translated incrementally.
 
 ## Legal texts
 

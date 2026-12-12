@@ -464,7 +464,7 @@ def register(entries, langs):
     g = re.sub(r"resourceConfigurations \+= listOf\([^)]*\)", f"resourceConfigurations += listOf({quals})", gradle.read_text(encoding="utf-8"))
     gradle.write_text(g, encoding="utf-8")
     routing = WEB / "src/i18n/routing.ts"
-    r = re.sub(r"locales: \[[^\]]*\]", "locales: [" + ", ".join(f'"{l["webLocale"]}"' for l in done) + "]", routing.read_text(encoding="utf-8"))
+    r = re.sub(r"locales: \[[^\]]*\]", "locales: [\n" + "".join(f'    "{l["webLocale"]}",\n' for l in done) + "  ]", routing.read_text(encoding="utf-8"))
     routing.write_text(r, encoding="utf-8")
     print("offered languages:", ", ".join(l["tag"] for l in done))
 

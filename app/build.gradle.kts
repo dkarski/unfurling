@@ -32,7 +32,7 @@ android {
         targetSdk = 35
         versionCode = appVersionCode
         versionName = appVersion
-        resourceConfigurations += listOf("en", "it", "pl", "cs", "pt", "es", "de", "fr", "nl", "da", "nb", "fi", "sv") // the other 61 languages return before 1.0 (docs/DECISIONS.md)
+        resourceConfigurations += listOf("en", "it", "pl", "cs", "pt", "es", "de", "fr", "nl", "in", "ms", "ca", "da", "et", "b+fil", "gl", "hr", "is", "sw", "lv", "lt", "hu", "nb", "ro", "rm", "sk", "sl", "fi", "sv", "vi", "tr", "el", "be", "bg", "kk", "ky", "mk", "mn", "ru", "sr", "uk", "ka", "iw", "ur", "fa", "ne", "mr", "hi", "pa", "gu", "ta", "te", "kn", "ml", "si", "th", "lo", "my", "km", "b+zh+Hans", "b+zh+Hant", "ja", "ko") // maintained by scripts/translate.py (register)
     }
 
     bundle { language { enableSplit = false } }
