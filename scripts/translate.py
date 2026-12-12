@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""One source of truth for Unfurling's texts on Android and WEB, machine translation and file generation.
+"""One source of truth for an Ink app's texts on Android (and on WEB when the app has a WEB repo), machine translation
+and file generation. Lives in ink-app-template (scripts/); process: docs/i18n/LOCALIZATION.md.
 
-The English texts live where the apps read them (APK values/strings.xml, WEB src/i18n/messages/en.json). This tool
-joins them into one catalog, translates each text once, and writes the result back as values-*/strings.xml (APK)
+The English texts live where the apps read them (APK values/strings.xml, WEB src/i18n/messages/en.json, if there is a
+WEB repo next to the app: ../<app>-web, or INK_WEB). This tool joins them into one catalog, translates each text once, and writes the result back as values-*/strings.xml (APK)
 and messages/<locale>.json (WEB). Standard library only.
 
   translate.py catalog              build docs/i18n/catalog.json from the current English texts of both platforms
   translate.py reuse                copy approved translations of identical texts from the sibling apps (no API)
   translate.py brief TAG [--out F]  the translator's brief: rules, glossary and the texts still missing or changed
   translate.py import TAG FILE.json store the translation (JSON {id: text}) made from that brief, validated
-  translate.py generate TAG...      write the APK and WEB files for languages whose translation is complete
-  translate.py check [TAG...]       validate stored translations (placeholders, tags, plural categories, lengths)
-  translate.py status               per language: how many texts are translated, by which source
+  translate.py generate [TAG...]    write the APK and WEB files for languages whose translation is complete (default: all)
+  translate.py check [TAG...] [--quality]  validate stored translations; --quality lists suspicious ones (script, English left, length)
+  translate.py status [--strict]    per language: translated, stale (English changed) and missing texts; --strict fails on stale
+  translate.py lint                 is the app ready to be translated? (placeholders, en/pl parity, hard-coded text)
 
 Catalog ids: the APK string name when the text exists in the APK, else "web:" + the first WEB key. A text is shared
 when the English is identical after placeholders are normalized; the translation is then made once for both.
@@ -35,9 +37,11 @@ TRANS = I18N / "translations"
 CATALOG = I18N / "catalog.json"
 LANGS = I18N / "languages.json"
 GLOSSARY = I18N / "glossary.json"
-WEB = Path(os.environ.get("UNFURLING_WEB", ROOT.parent / "ink-unfurling-web"))
+APP = ROOT.name.replace("-apk-e", "")
+WEB = Path(os.environ.get("INK_WEB") or os.environ.get("UNFURLING_WEB") or ROOT.parent / (APP + "-web"))
+HAS_WEB = (WEB / "src/i18n/messages/en.json").exists()
 SHORT_FILE = ROOT / "scripts/i18n_short_labels.txt"
-SIBLINGS = ["ink-lifepoints-apk-e", "ink-diceroller-apk-e", "ink-app-template"]
+SIBLINGS = sorted(p.name for p in ROOT.parent.glob("ink-*-apk-e") if p != ROOT) + ["ink-app-template"]
 SPECIAL = {"he": "iw", "id": "in", "zh-Hans": "b+zh+Hans", "zh-Hant": "b+zh+Hant", "fil": "b+fil"}
 
 # CLDR cardinal plural categories per language (languages without an entry use one + other).
@@ -169,8 +173,8 @@ def short_keys():
 
 def build_catalog():
     apk_en, apk_pl = read_apk(RES / "values/strings.xml"), read_apk(RES / "values-pl/strings.xml")
-    web_en = flatten(json.loads((WEB / "src/i18n/messages/en.json").read_text(encoding="utf-8")))
-    web_pl = flatten(json.loads((WEB / "src/i18n/messages/pl.json").read_text(encoding="utf-8")))
+    web_en = flatten(json.loads((WEB / "src/i18n/messages/en.json").read_text(encoding="utf-8"))) if HAS_WEB else {}
+    web_pl = flatten(json.loads((WEB / "src/i18n/messages/pl.json").read_text(encoding="utf-8"))) if HAS_WEB else {}
     short = short_keys()
     entries, by_text = {}, {}
     for key, en in apk_en.items():
@@ -356,7 +360,9 @@ def prompt_for(entries, tag, lang):
         items[i] = {"en": e["en"], "pl_context": e["pl"], **({"max_chars": max(2 * len(e["en"]), len(e["en"]) + 10), "short_label": True} if e.get("short") else {}),
                     **({"kind": "plurals", "needs_categories": list(cats)} if e["kind"] == "plurals" else {}),
                     **({"kind": "icu_message"} if e["kind"] == "icu" else {})}
-    return f"""Translate the user-interface texts of Unfurling, a calm habit journal for a small black-and-white E Ink phone (480x800), from English into {lang['englishName']} ({lang['nativeName']}, BCP 47 tag {tag}).
+    app = glossary.get("app", {})
+    about = f"{app.get('name', APP)}, {app['description']}" if app.get("description") else app.get("name", APP)
+    return f"""Translate the user-interface texts of {about}, from English into {lang['englishName']} ({lang['nativeName']}, BCP 47 tag {tag}).
 
 Rules:
 - Return ONLY one JSON object: {{"<id>": "<translation>" , ...}} with exactly the ids you were given.
@@ -416,6 +422,8 @@ def apk_xml(tag, entries, data):
 
 def register(entries, langs):
     """Offer every complete language: AppLanguage.kt, resourceConfigurations (APK) and routing.locales (WEB)."""
+    if not any(TRANS.glob("*.json")):
+        return  # nothing translated yet: leave the offered languages as they are
     done = [l for l in langs if l["tag"] in ("en", "pl") or not needs_work(entries, load_lang(l["tag"]))]
     kt = next((ROOT / "app/src/main/java").rglob("AppLanguage.kt"))
     text = kt.read_text(encoding="utf-8")
@@ -427,20 +435,22 @@ def register(entries, langs):
     text = re.sub(r"(val more: List<AppLanguage> = )(?:emptyList\(\)|listOf\(.*?\n    \))", lambda m: m.group(1) + (block(more) if more else "emptyList()"), text, flags=re.S)
     kt.write_text(text, encoding="utf-8")
     gradle = ROOT / "app/build.gradle.kts"
-    quals = ", ".join(f'"{SPECIAL.get(l["tag"], l["tag"])}"' for l in done)
-    g = re.sub(r"resourceConfigurations \+= listOf\([^)]*\)", f"resourceConfigurations += listOf({quals})", gradle.read_text(encoding="utf-8"))
-    gradle.write_text(g, encoding="utf-8")
+    text = gradle.read_text(encoding="utf-8")
+    pseudo = re.findall(r'"([a-z]{2}-r(?:XA|XB))"', "".join(re.findall(r"resourceConfigurations \+= listOf\(([^)]*)\)", text)))  # kept: debug pseudo-locales
+    quals = ", ".join(f'"{q}"' for q in [SPECIAL.get(l["tag"], l["tag"]) for l in done] + pseudo)
+    gradle.write_text(re.sub(r"resourceConfigurations \+= listOf\([^)]*\)", f"resourceConfigurations += listOf({quals})", text), encoding="utf-8")
     routing = WEB / "src/i18n/routing.ts"
-    r = re.sub(r"locales: \[[^\]]*\]", "locales: [\n" + "".join(f'    "{l["webLocale"]}",\n' for l in done) + "  ]", routing.read_text(encoding="utf-8"))
-    routing.write_text(r, encoding="utf-8")
+    if HAS_WEB and routing.exists():
+        r = re.sub(r"locales: \[[^\]]*\]", "locales: [\n" + "".join(f'    "{l["webLocale"]}",\n' for l in done) + "  ]", routing.read_text(encoding="utf-8"))
+        routing.write_text(r, encoding="utf-8")
     print("offered languages:", ", ".join(l["tag"] for l in done))
 
 
 def cmd_generate(args):
     entries = load_catalog()
     langs = {l["tag"]: l for l in json.loads(LANGS.read_text(encoding="utf-8"))}
-    web_model = json.loads((WEB / "src/i18n/messages/en.json").read_text(encoding="utf-8"))
-    for tag in args.tags:
+    web_model = json.loads((WEB / "src/i18n/messages/en.json").read_text(encoding="utf-8")) if HAS_WEB else None
+    for tag in args.tags or [t for t in langs if t not in ("en", "pl")]:
         if tag in ("en", "pl"):
             print(f"{tag}: hand-written and approved, not generated")
             continue
@@ -452,6 +462,9 @@ def cmd_generate(args):
         folder = RES / ("values-" + SPECIAL.get(tag, tag))
         folder.mkdir(exist_ok=True)
         (folder / "strings.xml").write_text(apk_xml(tag, {i: e for i, e in entries.items() if e["apk"]}, data), encoding="utf-8")
+        if not HAS_WEB:
+            print(f"{tag}: wrote {folder.relative_to(ROOT)}/strings.xml")
+            continue
         flat = {}
         for i, e in entries.items():
             for wk in e["web"]:
@@ -464,10 +477,49 @@ def cmd_generate(args):
     return 0
 
 
+SCRIPTS = {  # the letters a language is written in, for the "left in English / wrong script" check
+    "ru uk be bg sr mk kk ky mn": "\u0400-\u04ff", "el": "\u0370-\u03ff\u1f00-\u1fff", "he": "\u0590-\u05ff",
+    "fa ur": "\u0600-\u06ff\u0750-\u077f", "ne mr hi": "\u0900-\u097f", "pa": "\u0a00-\u0a7f", "gu": "\u0a80-\u0aff",
+    "ta": "\u0b80-\u0bff", "te": "\u0c00-\u0c7f", "kn": "\u0c80-\u0cff", "ml": "\u0d00-\u0d7f", "si": "\u0d80-\u0dff",
+    "th": "\u0e00-\u0e7f", "lo": "\u0e80-\u0eff", "my": "\u1000-\u109f", "km": "\u1780-\u17ff", "ka": "\u10a0-\u10ff\u1c90-\u1cbf",
+    "zh-Hans zh-Hant": "\u4e00-\u9fff", "ja": "\u3040-\u30ff\u4e00-\u9fff", "ko": "\uac00-\ud7af\u1100-\u11ff",
+}
+SCRIPT_OF = {tag: rng for tags, rng in SCRIPTS.items() for tag in tags.split()}
+
+
+def quality(entry, tag, text, keep):
+    """Warnings, not errors: a translation can pass every technical check and still be wrong. These find the cheap cases:
+    English left in a non-Latin language, a long text identical to the English, a length far from the English."""
+    if entry["kind"] != "string":
+        return []
+    en = entry["en"]
+    plain = lambda t: re.sub(r"\s+", " ", TAG.sub(" ", re.sub(r"\{\w+\}|_{3,}", " ", t))).strip()
+    body, en_body = plain(text), plain(en)
+    for word in keep:
+        body = body.replace(word, " ")
+    out = []
+    rng = SCRIPT_OF.get(tag)
+    if rng:
+        own = len(re.findall(f"[{rng}]", body))
+        latin = len(re.findall(r"[A-Za-z]", body))
+        if latin >= 4 and latin > own:
+            out.append(f"mostly Latin letters in a {tag} text (English left?)")
+    if len(en_body) >= 12 and body == en_body and tag not in ("en",):
+        out.append("identical to the English")
+    if len(en_body) >= 25:
+        ratio = len(body) / len(en_body)
+        low = 0.15 if tag in ("zh-Hans", "zh-Hant", "ja", "ko") else 0.3
+        if ratio > 3.0 or ratio < low:
+            out.append(f"length {len(body)} vs English {len(en_body)}")
+    return out
+
+
 def cmd_check(args):
     entries = load_catalog()
     tags = args.tags or [p.stem for p in sorted(TRANS.glob("*.json"))]
-    bad = 0
+    glossary = json.loads(GLOSSARY.read_text(encoding="utf-8")) if GLOSSARY.exists() else {}
+    keep, verbatim = glossary.get("keep", []), set(glossary.get("verbatim", []))
+    bad = warned = 0
     for tag in tags:
         data = load_lang(tag)
         for i, t in data["texts"].items():
@@ -476,8 +528,45 @@ def cmd_check(args):
             for p in problems(entries[i], tag, t):
                 print(f"ERROR {tag}/{i}: {p}")
                 bad += 1
-    print(f"{len(tags)} languages checked: {bad} errors")
+            if tag not in ("en", "pl") and i not in verbatim and data["provenance"].get(i, "").split(":")[0] != "approved":
+                for w in quality(entries[i], tag, t, keep):
+                    warned += 1
+                    if args.quality:
+                        print(f"WARN  {tag}/{i}: {w}")
+    print(f"{len(tags)} languages checked: {bad} errors, {warned} quality warnings" + ("" if args.quality or not warned else " (--quality lists them)"))
     return 1 if bad else 0
+
+
+def cmd_lint(_):
+    """Is the app ready to be translated? Checks the English sources before any translation is made."""
+    issues = []
+    en, pl = RES / "values/strings.xml", RES / "values-pl/strings.xml"
+    en_keys, pl_keys = read_apk(en), read_apk(pl) if pl.exists() else {}
+    for key, text in en_keys.items():
+        texts = text.values() if isinstance(text, dict) else [text]
+        for t in texts:
+            if len(re.findall(r"%(?!\d+\$)[sd]", t)) >= 2:
+                issues.append(f"{key}: several unnumbered placeholders; use %1$s, %2$s so translations can reorder them")
+            if len(t) > 300:
+                issues.append(f"{key}: {len(t)} characters; long texts translate and fit worse (split or shorten?)")
+    issues += [f"{k}: missing from values-pl (English and Polish go together)" for k in en_keys if k not in pl_keys]
+    issues += [f"{k}: in values-pl but not in values" for k in pl_keys if k not in en_keys]
+    short = short_keys()
+    issues += [f"i18n_short_labels.txt: {k} is not a string" for k in sorted(short - set(en_keys))]
+    java = ROOT / "app/src/main/java"
+    for f in sorted(java.rglob("*.kt")) if java.exists() else []:
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if re.search(r"""\b(?:Text|contentDescription\s*=)\s*\(?\s*"[A-Z][a-z]{2,}""", line) and "@Preview" not in line and "/debug/" not in str(f):
+                issues.append(f"{f.relative_to(ROOT)}:{n}: hard-coded text? {line.strip()[:80]}")
+    if HAS_WEB:
+        web_en = flatten(json.loads((WEB / "src/i18n/messages/en.json").read_text(encoding="utf-8")))
+        web_pl = flatten(json.loads((WEB / "src/i18n/messages/pl.json").read_text(encoding="utf-8")))
+        issues += [f"web:{k}: missing from pl.json" for k in web_en if k not in web_pl]
+        issues += [f"web:{k}: unbalanced braces" for k, t in web_en.items() if not balanced(t)]
+    for i in issues:
+        print("LINT", i)
+    print(f"{len(issues)} issues")
+    return 1 if issues else 0
 
 
 def cmd_import(args):
@@ -502,26 +591,40 @@ def cmd_import(args):
     return 1 if bad else 0
 
 
-def cmd_status(_):
+def cmd_status(args):
     entries = load_catalog()
+    stale_total = 0
     for l in json.loads(LANGS.read_text(encoding="utf-8")):
+        if l["tag"] == "en":
+            continue
         data = load_lang(l["tag"])
-        left = len(needs_work(entries, data))
+        todo = needs_work(entries, data)
+        stale = [i for i in todo if i in data["texts"]]  # translated from an English text that has changed since
+        missing = len(todo) - len(stale)
+        stale_total += len(stale)
         src = {}
         for p in data["provenance"].values():
             src[p.split(":")[0]] = src.get(p.split(":")[0], 0) + 1
-        print(f"{l['tag']:8} {len(entries) - left:4}/{len(entries)} {src or ''}")
+        print(f"{l['tag']:8} {len(entries) - len(todo):4}/{len(entries)}  stale {len(stale):3}  missing {missing:3}  {src or ''}")
+    if args.strict and stale_total:
+        print(f"{stale_total} translations are out of date: run translate.py brief TAG for the language, then import")
+        return 1
     return 0
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name, fn in (("catalog", cmd_catalog), ("reuse", cmd_reuse), ("status", cmd_status)):
+    for name, fn in (("catalog", cmd_catalog), ("reuse", cmd_reuse), ("lint", cmd_lint)):
         sub.add_parser(name).set_defaults(fn=fn)
+    st = sub.add_parser("status")
+    st.add_argument("--strict", action="store_true")
+    st.set_defaults(fn=cmd_status)
     for name, fn in (("generate", cmd_generate), ("check", cmd_check)):
         p = sub.add_parser(name)
-        p.add_argument("tags", nargs="*" if name == "check" else "+")
+        p.add_argument("tags", nargs="*")
+        if name == "check":
+            p.add_argument("--quality", action="store_true")
         p.set_defaults(fn=fn)
     brief = sub.add_parser("brief")
     brief.add_argument("tag")

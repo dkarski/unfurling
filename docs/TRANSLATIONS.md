@@ -41,6 +41,8 @@ in a language the app does not offer.
 
 ## Machine translation pipeline (all 61 languages translated by machine, unreviewed)
 
+Process, rules and readiness checklist: `docs/i18n/LOCALIZATION.md` (copy of the template's). This section is what is specific to Unfurling.
+
 `scripts/translate.py` keeps one source of truth for APK and WEB (`python3 scripts/translate.py --help`):
 `catalog` joins the English texts of both platforms into `docs/i18n/catalog.json` (a text is shared only when its
 English and its approved Polish are both identical); `reuse` copies matching approved translations from Lifepoints,

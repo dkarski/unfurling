@@ -1,26 +1,105 @@
 {
-  "note": "Glossary for machine translation (scripts/translate.py). 'terms' keep one translation per concept across the app; the model gets the English term, the Polish term as an anchor and the meaning. 'keep' are names and technical tokens that stay as they are in every language.",
-  "keep": ["Unfurling", "Kompakt", "Mudita", "Mudita Kompakt", "InkApps", "Mudita InkApps", "E Ink", "QR", "A4", "PDF", "Offline+", "MuditaOS", "GitHub"],
+  "note": "Glossary for machine translation (scripts/translate.py). 'terms' keep one translation per concept across the app; the model gets the English term, the Polish term as an anchor and the meaning. 'keep' are names and technical tokens that stay as they are in every language. 'app' is shown to the translator. 'verbatim' lists texts that are the same in every language on purpose (they are exempt from the quality warnings).",
+  "keep": [
+    "Unfurling",
+    "Kompakt",
+    "Mudita",
+    "Mudita Kompakt",
+    "InkApps",
+    "Mudita InkApps",
+    "E Ink",
+    "QR",
+    "A4",
+    "PDF",
+    "Offline+",
+    "MuditaOS",
+    "GitHub"
+  ],
   "terms": [
-    {"en": "habit", "pl": "nawyk", "meaning": "a thing the person wants to do regularly and ticks off; never 'task' or 'goal'"},
-    {"en": "journal", "pl": "dziennik", "meaning": "the whole record of habits and ticked days; a personal diary-like notebook, not a 'log' or a 'report'"},
-    {"en": "day", "pl": "dzień", "meaning": "the Day view and a calendar day"},
-    {"en": "week", "pl": "tydzień", "meaning": "the Week view and a calendar week"},
-    {"en": "month", "pl": "miesiąc", "meaning": "a calendar month; also the printed monthly sheet"},
-    {"en": "archive", "pl": "archiwizuj / archiwum", "meaning": "set a habit aside without deleting it; reversible (Restore)"},
-    {"en": "restore", "pl": "przywróć", "meaning": "bring an archived habit back"},
-    {"en": "mark / tick", "pl": "oznacz / znak", "meaning": "record that a habit was done on a day; the mark is the symbol drawn in the cell"},
-    {"en": "sheet", "pl": "arkusz", "meaning": "the printed A4 page of the journal"},
-    {"en": "print / printing", "pl": "drukuj / drukowanie / wydruk", "meaning": "sending the sheet to a paper printer"},
-    {"en": "export / import", "pl": "eksportuj / importuj", "meaning": "moving the journal between devices via a file or QR codes"},
-    {"en": "appearance", "pl": "wygląd", "meaning": "mark, scale and layout settings"},
-    {"en": "icon", "pl": "ikona", "meaning": "the small picture of a habit"},
-    {"en": "About", "pl": "O aplikacji", "meaning": "the screen describing the app"}
+    {
+      "en": "habit",
+      "pl": "nawyk",
+      "meaning": "a thing the person wants to do regularly and ticks off; never 'task' or 'goal'"
+    },
+    {
+      "en": "journal",
+      "pl": "dziennik",
+      "meaning": "the whole record of habits and ticked days; a personal diary-like notebook, not a 'log' or a 'report'"
+    },
+    {
+      "en": "day",
+      "pl": "dzień",
+      "meaning": "the Day view and a calendar day"
+    },
+    {
+      "en": "week",
+      "pl": "tydzień",
+      "meaning": "the Week view and a calendar week"
+    },
+    {
+      "en": "month",
+      "pl": "miesiąc",
+      "meaning": "a calendar month; also the printed monthly sheet"
+    },
+    {
+      "en": "archive",
+      "pl": "archiwizuj / archiwum",
+      "meaning": "set a habit aside without deleting it; reversible (Restore)"
+    },
+    {
+      "en": "restore",
+      "pl": "przywróć",
+      "meaning": "bring an archived habit back"
+    },
+    {
+      "en": "mark / tick",
+      "pl": "oznacz / znak",
+      "meaning": "record that a habit was done on a day; the mark is the symbol drawn in the cell"
+    },
+    {
+      "en": "sheet",
+      "pl": "arkusz",
+      "meaning": "the printed A4 page of the journal"
+    },
+    {
+      "en": "print / printing",
+      "pl": "drukuj / drukowanie / wydruk",
+      "meaning": "sending the sheet to a paper printer"
+    },
+    {
+      "en": "export / import",
+      "pl": "eksportuj / importuj",
+      "meaning": "moving the journal between devices via a file or QR codes"
+    },
+    {
+      "en": "appearance",
+      "pl": "wygląd",
+      "meaning": "mark, scale and layout settings"
+    },
+    {
+      "en": "icon",
+      "pl": "ikona",
+      "meaning": "the small picture of a habit"
+    },
+    {
+      "en": "About",
+      "pl": "O aplikacji",
+      "meaning": "the screen describing the app"
+    }
   ],
   "style": [
     "Calm, plain, second person, no pressure: never congratulate, never scold, no exclamation marks unless the English has one.",
     "Use the form that fits a button (short imperative or infinitive as the language normally does on buttons).",
     "Keep every placeholder token such as {1}, {2} exactly; keep HTML-like tags such as <nw>...</nw> and their content order meaningful.",
     "Keep runs of underscores (____) exactly as in the source: they are writing lines on the printed sheet."
+  ],
+  "app": {
+    "name": "Unfurling",
+    "description": "a calm habit journal for a small black-and-white E Ink phone (480x800)"
+  },
+  "verbatim": [
+    "web:Language.en",
+    "web:Language.pl",
+    "web:App.name"
   ]
 }

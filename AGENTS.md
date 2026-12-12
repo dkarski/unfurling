@@ -39,6 +39,17 @@ E Ink 4.3" 800×480, no Google services). Real-device behaviour beats emulator b
   `python3 scripts/i18n_check.py --quiet`. No hard-coded UI text.
 - Keep work off the main thread; no blocking I/O in composables.
 
+## Localization
+Steps, tools and the reasons are in `docs/i18n/LOCALIZATION.md`; this is the short form.
+- Translate in the session or with subagents (5-6 languages of one script family each), using
+  `python3 scripts/translate.py brief TAG` and `import`. Never an external API; a missing key is not a blocker.
+  Do not wait for native reviewers: there are none, and machine translation is the final process.
+- Before translating, `translate.py lint` is clean, the glossary is filled and the pseudo-locale build (en-XA, ar-XB) looks right.
+- After `generate`: `scripts/i18n_check.py --quiet`, `translate.py check --quality`, a build. With a WEB repo, also its
+  size budget: languages multiply CSP hashes, per-page data and the precache.
+- English text change: `catalog`, `status --strict`, then translate only what `brief` lists. Never retranslate everything.
+- Do not hand-edit generated `values-*/strings.xml` or WEB messages: change `docs/i18n/translations/<tag>.json` via `import`.
+
 ## Commands (run from the repo root)
 - `scripts/run.sh`: build debug, install on the connected device, launch.
 - `scripts/shot.sh [name]`: screenshot to `screenshots/`. Look at it after every UI change.
