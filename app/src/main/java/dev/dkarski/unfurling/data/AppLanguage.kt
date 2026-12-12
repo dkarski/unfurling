@@ -21,6 +21,12 @@ object AppLanguages {
         AppLanguage("en", "English", "English"),
         AppLanguage("it", "Italiano", "Italian"),
         AppLanguage("pl", "Polski", "Polish"),
+        AppLanguage("cs", "Čeština", "Czech"),
+        AppLanguage("pt", "Português", "Portuguese"),
+        AppLanguage("es", "Español", "Spanish"),
+        AppLanguage("de", "Deutsch", "German"),
+        AppLanguage("fr", "Français", "French"),
+        AppLanguage("nl", "Nederlands", "Dutch"),
     )
 
     /** Further languages, shown under "More languages". While empty, the heading and the search are hidden. */
