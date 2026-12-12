@@ -7,7 +7,7 @@ or device backups. For private security reports, see [SECURITY](SECURITY.md).
 UI changes should follow MMD and the existing monochrome components. Compare the phone web companion with the
 Kompakt reference and keep storage and exchange rules compatible in both apps.
 
-The app is in English and Polish; corrections to either are welcome. Run `scripts/i18n_check.py` after string edits,
+The app is in 63 languages, most of them machine translated; corrections are welcome. Run `scripts/i18n_check.py` after string edits,
 and preserve format arguments; see [Translations](docs/TRANSLATIONS.md). No new dependency should be added without a reason in `docs/DECISIONS.md`.
 
 Use a small work branch and describe the behavior changed and the checks performed. Commit messages are one or two

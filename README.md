@@ -16,7 +16,7 @@ Made for the [Mudita Kompakt](https://mudita.com/products/phones/mudita-kompakt/
 - Change the journal's appearance, reorder habits and archive those you are taking a break from.
 - Move your journal by file or QR code. Choose which collections to import and undo the last import if needed.
 - Open the [companion web app](https://unfurling.life/) to use your journal in the browser or print it.
-- English and Polish. Change the app language in Settings.
+- 63 languages. Change the app language in Settings.
 - Fully offline. No account, ads or tracking. The camera is used to scan transfer codes.
 
 ## Install
