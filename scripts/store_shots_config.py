@@ -44,8 +44,8 @@ SHOTS = [
     dict(name='01-journal', reset=dict(language='en'), prepare=journal, steps=[]),
     dict(name='02-menu', reset=dict(language='en'), prepare=journal, steps=[menu]),
     dict(name='03-empty', reset=dict(language='en'), steps=[]),
-    dict(name='04-habits', reset=dict(language='en'), prepare=journal,
-         steps=[menu, lambda ui: ui.tap('Manage habits')]),
+    dict(name='04-print', reset=dict(language='en'), prepare=journal,
+         steps=[menu, lambda ui: ui.tap('Printing')]),
     dict(name='05-data', reset=dict(language='en'), prepare=journal,
          steps=[menu, lambda ui: ui.tap('Settings'), lambda ui: ui.tap('Data')]),
 ]
