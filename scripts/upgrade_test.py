@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if len(sys.argv) != 2:
     raise SystemExit("Usage: python3 scripts/upgrade_test.py <base-ref>; only synthetic .test data is used")
 BASE = sys.argv[1]
-APK = "app/build/outputs/apk/debug/app-debug.apk"
+APK_DIR = "app/build/outputs/apk/debug"  # unfurling-kompakt-<version>-debug.apk; older commits build app-debug.apk
 
 
 def run(*cmd, cwd=ROOT):
@@ -27,7 +27,7 @@ def run(*cmd, cwd=ROOT):
 def build(tree: Path) -> Path:
     run("./gradlew", "-q", ":app:assembleDebug", "-PtestInstall", cwd=tree)
     out = Path(tempfile.mkdtemp()) / "app.apk"
-    shutil.copy(tree / APK, out)
+    shutil.copy(next((tree / APK_DIR).glob("*.apk")), out)
     return out
 
 

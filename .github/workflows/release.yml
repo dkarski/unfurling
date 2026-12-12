@@ -1,60 +1,202 @@
-name: Prepare unsigned release
+name: Release
 
-# Preparation only: no tag creation, signing, GitHub Release or publication.
 on:
+  push:
+    branches: [main]
+  # Recovery: build and attach the APK for an existing draft release (for example after a failed APK job).
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing main-history tag (vX.Y.Z or vX.Y.Z-rc.N)
+        description: Tag of the draft release, for example v1.1.0
         required: true
         type: string
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
-concurrency:
-  group: release-preparation
-  cancel-in-progress: false
+# Release jobs must not restore or poison caches shared with other workflows.
+# Unlike setup-gradle's cache-disabled input, this is enforced by GitHub's cache token.
+cache-mode: none
 
 jobs:
-  build:
-    if: github.ref == 'refs/heads/main'
+  release-please:
+    name: Release PR
+    # The template itself is never released; an app created from it is (init-app.sh keeps this repo name).
+    if: github.event_name == 'push' && !endsWith(github.repository, '/kompakt-app-template')
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+      sha: ${{ steps.release.outputs.sha }}
     steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # Builds the unsigned APK. This job runs the project's Gradle build and has no access to the signing key.
+  build:
+    name: Build APK
+    needs: release-please
+    if: >-
+      !cancelled() && (needs.release-please.outputs.release_created == 'true'
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      # Start from the trusted workflow commit, never a user-supplied ref.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Validate the tag against trusted main
-        id: release
+
+      - name: Check the tag
+        id: check
         env:
-          RELEASE_TAG: ${{ inputs.tag }}
-        run: bash scripts/check-release-tag.sh "$RELEASE_TAG" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
-      - name: Check out the resolved release commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ steps.release.outputs.sha }}
-          persist-credentials: false
+          EXPECTED_SHA: ${{ needs.release-please.outputs.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Invalid tag '$TAG'"; exit 1; }
+          # Resolve the tag once, including annotated tags, and validate that exact commit.
+          RELEASE_COMMIT="$(git rev-parse --verify "refs/tags/$TAG^{commit}")"
+          git merge-base --is-ancestor "$RELEASE_COMMIT" "$GITHUB_SHA" \
+            || { echo "::error::$TAG is not part of the trusted main history"; exit 1; }
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ -n "$EXPECTED_SHA" && "$RELEASE_COMMIT" == "$EXPECTED_SHA" ]] \
+              || { echo "::error::$TAG does not match the release-please commit"; exit 1; }
+          fi
+          # Build the validated SHA even if the tag is subsequently moved.
+          git checkout --detach "$RELEASE_COMMIT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 17
+
+      # No Gradle cache: a release build neither reads nor writes the cache shared with other builds.
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           cache-disabled: true
-      - name: Validate and build without signing credentials
+
+      - name: Validate and build unsigned release APK
         run: |
           python3 scripts/i18n_check.py --quiet
-          ./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleRelease --console=plain
-      - name: Hash the unsigned APK
-        working-directory: app/build/outputs/apk/release
-        run: sha256sum app-release-unsigned.apk > app-release-unsigned.apk.sha256
+          ./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleRelease
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: unfurling-unsigned-${{ steps.release.outputs.version }}-${{ steps.release.outputs.sha }}
-          path: |
-            app/build/outputs/apk/release/app-release-unsigned.apk
-            app/build/outputs/apk/release/app-release-unsigned.apk.sha256
+          name: unsigned-apk
+          path: app/build/outputs/apk/release/unfurling-kompakt-${{ steps.check.outputs.version }}-release-unsigned.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
+
+  # Signs, verifies and publishes. This job uses the key but runs no code from the repository:
+  # only the Android SDK tools of the runner and the GitHub CLI.
+  sign:
+    name: Sign and publish
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.build.outputs.tag }}
+      VERSION: ${{ needs.build.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the release
+        run: |
+          set -euo pipefail
+          DRAFT="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)"
+          # A published release is never rebuilt: its APK may already be installed or uploaded to InkApps.
+          [ "$DRAFT" = "true" ] || { echo "::error::$TAG is already published"; exit 1; }
+          # Build-tools 35.0.0 (the compileSdk line) when installed, otherwise the newest one.
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          [ -x "$BT/apksigner" ] || BT="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          echo "BT=$BT" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-apk
+          path: unsigned
+
+      - name: Sign APK
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KS="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$KS"' EXIT
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$KS"
+          "$BT/zipalign" -f -p 4 "unsigned/unfurling-kompakt-$VERSION-release-unsigned.apk" "$RUNNER_TEMP/aligned.apk"
+          mkdir -p out
+          # Include APK signature schemes v2 and v3 for Android 12+ distribution.
+          "$BT/apksigner" sign --v2-signing-enabled true --v3-signing-enabled true \
+            --ks "$KS" --ks-key-alias "$RELEASE_KEY_ALIAS" \
+            --ks-pass env:RELEASE_STORE_PASSWORD --key-pass env:RELEASE_KEY_PASSWORD \
+            --out "out/unfurling-kompakt-$VERSION.apk" "$RUNNER_TEMP/aligned.apk"
+          rm -f "out/unfurling-kompakt-$VERSION.apk.idsig"
+
+      - name: Verify APK
+        env:
+          EXPECTED_CERT: ${{ vars.RELEASE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          APK="out/unfurling-kompakt-$VERSION.apk"
+          "$BT/zipalign" -c -p 4 "$APK" || { echo "::error::$APK is not aligned"; exit 1; }
+          SIGN="$("$BT/apksigner" verify --print-certs "$APK" 2>&1)" || { echo "$SIGN"; echo "::error::apksigner verify failed"; exit 1; }
+          echo "$SIGN"
+          CERT="$(grep -m1 -oE 'certificate SHA-256 digest: [0-9a-f]{64}' <<< "$SIGN" | awk '{print $NF}' || true)"
+          [ -n "$EXPECTED_CERT" ] && [ "$CERT" = "$EXPECTED_CERT" ] \
+            || { echo "::error::Signing certificate $CERT does not match RELEASE_CERT_SHA256"; exit 1; }
+          IFS=. read -r MA MI PA <<< "$VERSION"
+          CODE=$((MA * 1000000 + MI * 1000 + PA))
+          BADGE="$("$BT/aapt2" dump badging "$APK" | sed -n 1p)"
+          echo "$BADGE"
+          grep -q "name='dev.dkarski.unfurling' versionCode='$CODE' versionName='$VERSION'" <<< "$BADGE" \
+            || { echo "::error::Expected dev.dkarski.unfurling $VERSION ($CODE)"; exit 1; }
+          (cd out && sha256sum "unfurling-kompakt-$VERSION.apk" > "unfurling-kompakt-$VERSION.apk.sha256")
+
+      # Release notes for users: the CHANGELOG section without its version heading (the title has the version)
+      # and without commit links, followed by a link to the comparison with the previous release.
+      - name: Write release notes
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > "$RUNNER_TEMP/changelog.md"
+          COMPARE="$(sed -nE 's/^## \[[^]]+\]\((https[^)]+)\).*/\1/p' "$RUNNER_TEMP/changelog.md" | sed -n 1p)"
+          sed -E -e '/^## \[?[0-9]+\.[0-9]+\.[0-9]+/d' -e 's/ \(\[[0-9a-f]{7,40}\]\([^)]*\)\)//' \
+            -e 's/&gt;/>/g; s/&lt;/</g; s/&amp;/\&/g' "$RUNNER_TEMP/changelog.md" \
+            | sed '/./,$!d' | cat -s > "$RUNNER_TEMP/notes.md"
+          if [ -n "$COMPARE" ]; then
+            printf '\nFull changelog: [%s](%s)\n' "${COMPARE##*/compare/}" "$COMPARE" >> "$RUNNER_TEMP/notes.md"
+          fi
+          cat "$RUNNER_TEMP/notes.md"
+
+      - name: Attach APK and publish the release
+        run: |
+          gh release upload "$TAG" out/* --clobber --repo "$GITHUB_REPOSITORY"
+          gh release edit "$TAG" --draft=false --latest --notes-file "$RUNNER_TEMP/notes.md" \
+            --repo "$GITHUB_REPOSITORY"

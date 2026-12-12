@@ -1,19 +1,10 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
 
-// Release signing: the keystore lives outside the repo; paths/passwords come from local.properties.
-val localProps = Properties().apply {
-    val f = rootProject.file("local.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
-}
-val releaseStoreFile: String? = localProps.getProperty("release.storeFile")
-
-// Same monotonic X.Y.Z scheme as Life Points and Dice Roller; no release-please dependency.
+// The version lives in version.txt (X.Y.Z), updated by release-please; versionCode = X·1 000 000 + Y·1000 + Z.
 val appVersion = rootProject.file("version.txt").readText().trim()
 val versionParts = Regex("""(\d+)\.(\d+)\.(\d+)""").matchEntire(appVersion)
     ?.destructured?.toList()?.map(String::toInt) ?: error("version.txt must contain X.Y.Z")
@@ -43,17 +34,6 @@ android {
     }
 
 
-    signingConfigs {
-        if (releaseStoreFile != null) {
-            create("release") {
-                storeFile = file(releaseStoreFile)
-                storePassword = localProps.getProperty("release.storePassword")
-                keyAlias = localProps.getProperty("release.keyAlias")
-                keyPassword = localProps.getProperty("release.keyPassword")
-            }
-        }
-    }
-
     buildTypes {
         debug {
             // Separate package: the ADB debug build and the InkApps release build can coexist
@@ -70,7 +50,6 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("release")
         }
         // Local release-mode validation: always the disposable .test app, never a production signing choice.
         create("minifiedTest") {
@@ -104,6 +83,10 @@ android {
         )
     }
 }
+
+// APK name: unfurling-kompakt-<versionName>-<buildType>.apk; the Release workflow expects it.
+// Android itself ignores the file name; updates are matched by package + versionCode.
+base { archivesName = "unfurling-kompakt-${android.defaultConfig.versionName}" }
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
