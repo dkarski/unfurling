@@ -39,6 +39,20 @@ in a language the app does not offer.
 `docs/i18n/languages.json` lists 63 languages, each with its Android folder and web locale;
 `currentlyAvailable` marks those in the app. `python3 scripts/prepare_content.py` updates those flags.
 
+## Machine translation pipeline (all 61 languages translated by machine, unreviewed)
+
+Process, rules and readiness checklist: `docs/i18n/LOCALIZATION.md` (copy of the template's). This section is what is specific to Unfurling.
+
+`scripts/translate.py` keeps one source of truth for APK and WEB (`python3 scripts/translate.py --help`):
+`catalog` joins the English texts of both platforms into `docs/i18n/catalog.json` (a text is shared only when its
+English and its approved Polish are both identical); `reuse` copies matching approved translations from Lifepoints,
+Dice Roller and the template; `brief TAG` writes the translator's brief (rules, `docs/i18n/glossary.json` and the missing or changed
+texts) for a session or a subagent, whose answer `import TAG FILE.json` validates and stores; `generate TAG` writes `values-*/strings.xml` and the WEB
+`src/i18n/messages/<locale>.json` once a language is complete; `check` validates placeholders, tags, writing lines
+and plural categories (CLDR). Results are in `docs/i18n/translations/<tag>.json`. They are machine output and not
+linguistically reviewed. English and Polish stay hand-written. No external API is used. New or changed English
+texts are the only ones `brief` asks for.
+
 ## Legal texts
 
 `docs/PRIVACY_POLICY.md` and `docs/TERMS_OF_USE.md` are generated from the English in-app texts by

@@ -32,7 +32,7 @@ android {
         targetSdk = 35
         versionCode = appVersionCode
         versionName = appVersion
-        resourceConfigurations += listOf("en", "pl") // the other 61 languages return before 1.0 (docs/DECISIONS.md)
+        resourceConfigurations += listOf("en", "it", "pl", "cs", "pt", "es", "de", "fr", "nl", "in", "ms", "ca", "da", "et", "b+fil", "gl", "hr", "is", "sw", "lv", "lt", "hu", "nb", "ro", "rm", "sk", "sl", "fi", "sv", "vi", "tr", "el", "be", "bg", "kk", "ky", "mk", "mn", "ru", "sr", "uk", "ka", "iw", "ur", "fa", "ne", "mr", "hi", "pa", "gu", "ta", "te", "kn", "ml", "si", "th", "lo", "my", "km", "b+zh+Hans", "b+zh+Hant", "ja", "ko", "en-rXA", "ar-rXB") // maintained by scripts/translate.py (register)
     }
 
     bundle { language { enableSplit = false } }
@@ -61,6 +61,9 @@ android {
             // -PtestInstall: a separate app for tests on the phone, so the journal in .debug stays untouched.
             applicationIdSuffix = if (project.hasProperty("testInstall")) ".test" else ".debug"
             versionNameSuffix = "-debug"
+            // Pseudo-locales en-XA (accented, ~30% longer) and ar-XB (mirrored): a screen that survives them survives
+            // the long and right-to-left languages. Select them in the system language settings; debug builds only.
+            isPseudoLocalesEnabled = true
         }
         release {
             vcsInfo.include = false
