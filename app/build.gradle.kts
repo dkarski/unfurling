@@ -32,7 +32,7 @@ android {
         targetSdk = 35
         versionCode = appVersionCode
         versionName = appVersion
-        resourceConfigurations += listOf("en", "it", "pl", "cs", "pt", "es", "de", "fr", "nl") // the other 61 languages return before 1.0 (docs/DECISIONS.md)
+        resourceConfigurations += listOf("en", "it", "pl", "cs", "pt", "es", "de", "fr", "nl", "da", "nb", "fi", "sv") // the other 61 languages return before 1.0 (docs/DECISIONS.md)
     }
 
     bundle { language { enableSplit = false } }

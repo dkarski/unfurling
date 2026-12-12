@@ -30,7 +30,12 @@ object AppLanguages {
     )
 
     /** Further languages, shown under "More languages". While empty, the heading and the search are hidden. */
-    val more: List<AppLanguage> = emptyList()
+    val more: List<AppLanguage> = listOf(
+        AppLanguage("da", "Dansk", "Danish"),
+        AppLanguage("nb", "Norsk bokmål", "Norwegian"),
+        AppLanguage("fi", "Suomi", "Finnish"),
+        AppLanguage("sv", "Svenska", "Swedish"),
+    )
 
     val all: List<AppLanguage> = system + more
 
