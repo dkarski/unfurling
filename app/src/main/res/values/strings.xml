@@ -261,4 +261,36 @@
     <string name="first_use_history">Tap the icon to see its history.</string>
     <string name="first_use_mark">Mark the box when you complete a habit.</string>
     <string name="first_use_dismiss">Got it</string>
+    <string name="menu_print">Printing</string>
+    <string name="print_title">Printing</string>
+    <string name="print_action">Print</string>
+    <string name="print_view_month">Month</string>
+    <string name="print_dates">Dating</string>
+    <string name="print_dated">With dates</string>
+    <string name="print_universal">Universal</string>
+    <string name="print_period">Period</string>
+    <string name="print_count_month">Number of months</string>
+    <string name="print_count_week">Number of weeks</string>
+    <string name="print_count_day">Number of days</string>
+    <string name="print_count_copies">Number of copies</string>
+    <string name="print_fewer">%1$s: fewer</string>
+    <string name="print_more">%1$s: more</string>
+    <string name="print_earlier">Earlier</string>
+    <string name="print_later">Later</string>
+    <string name="print_entries">Entries</string>
+    <string name="print_empty">Empty fields</string>
+    <string name="print_history">With history</string>
+    <string name="print_habits">Habits</string>
+    <string name="print_current">Current</string>
+    <string name="print_blank_rows">Blank rows</string>
+    <string name="print_rows">Number of rows</string>
+    <string name="print_format">Journal format</string>
+    <plurals name="print_pages">
+        <item quantity="one">A4 · %1$d page</item>
+        <item quantity="other">A4 · %1$d pages</item>
+    </plurals>
+    <string name="print_blank_month">Month: ____________________</string>
+    <string name="print_blank_week">Week: ____________________</string>
+    <string name="print_blank_day">Date: ____________________</string>
+    <string name="print_job_name">Unfurling printout</string>
 </resources>

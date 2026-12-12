@@ -55,7 +55,7 @@ import dev.dkarski.unfurling.ui.theme.AppTheme
 
 /** The same items in the same places, whatever the lists hold. */
 @Composable
-fun MenuScreen(view: JournalView, onView: (JournalView) -> Unit, onManage: () -> Unit, onArchived: () -> Unit, onSettings: () -> Unit, onBack: () -> Unit) {
+fun MenuScreen(view: JournalView, onView: (JournalView) -> Unit, onManage: () -> Unit, onArchived: () -> Unit, onPrint: () -> Unit, onSettings: () -> Unit, onBack: () -> Unit) {
     SecondaryLayout(stringResource(R.string.menu_title), onBack) {
         Column {
             ViewPicker(view, onView)
@@ -64,6 +64,8 @@ fun MenuScreen(view: JournalView, onView: (JournalView) -> Unit, onManage: () ->
                 SettingsRow(stringResource(R.string.manage_title), onManage)
                 DottedDivider()
                 SettingsRow(stringResource(R.string.archived_menu), onArchived)
+                DottedDivider()
+                SettingsRow(stringResource(R.string.menu_print), onPrint)
                 DottedDivider()
                 SettingsRow(stringResource(R.string.settings_title), onSettings)
                 DottedDivider()
