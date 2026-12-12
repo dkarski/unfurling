@@ -8,6 +8,7 @@ and messages/<locale>.json (WEB). Standard library only.
   translate.py catalog              build docs/i18n/catalog.json from the current English texts of both platforms
   translate.py reuse                copy approved translations of identical texts from the sibling apps (no API)
   translate.py translate TAG...     machine-translate missing or changed texts with the Claude API (needs ANTHROPIC_API_KEY)
+  translate.py import TAG FILE.json store translations made by Claude in a session (same validation)
   translate.py generate TAG...      write the APK and WEB files for languages whose translation is complete
   translate.py check [TAG...]       validate stored translations (placeholders, tags, plural categories, lengths)
   translate.py status               per language: how many texts are translated, by which source
@@ -446,6 +447,28 @@ def apk_xml(tag, entries, data):
     return "\n".join(lines) + "\n"
 
 
+def register(entries, langs):
+    """Offer every complete language: AppLanguage.kt, resourceConfigurations (APK) and routing.locales (WEB)."""
+    done = [l for l in langs if l["tag"] in ("en", "pl") or not needs_work(entries, load_lang(l["tag"]))]
+    kt = next((ROOT / "app/src/main/java").rglob("AppLanguage.kt"))
+    text = kt.read_text(encoding="utf-8")
+
+    def block(items):
+        return "listOf(\n" + "".join(f'        AppLanguage("{l["tag"]}", "{l["nativeName"]}", "{l["englishName"]}"),\n' for l in items) + "    )"
+    text = re.sub(r"(val system: List<AppLanguage> = )listOf\(.*?\n    \)", lambda m: m.group(1) + block([l for l in done if l["system"]]), text, flags=re.S)
+    more = [l for l in done if not l["system"]]
+    text = re.sub(r"(val more: List<AppLanguage> = )(?:emptyList\(\)|listOf\(.*?\n    \))", lambda m: m.group(1) + (block(more) if more else "emptyList()"), text, flags=re.S)
+    kt.write_text(text, encoding="utf-8")
+    gradle = ROOT / "app/build.gradle.kts"
+    quals = ", ".join(f'"{SPECIAL.get(l["tag"], l["tag"])}"' for l in done)
+    g = re.sub(r"resourceConfigurations \+= listOf\([^)]*\)", f"resourceConfigurations += listOf({quals})", gradle.read_text(encoding="utf-8"))
+    gradle.write_text(g, encoding="utf-8")
+    routing = WEB / "src/i18n/routing.ts"
+    r = re.sub(r"locales: \[[^\]]*\]", "locales: [" + ", ".join(f'"{l["webLocale"]}"' for l in done) + "]", routing.read_text(encoding="utf-8"))
+    routing.write_text(r, encoding="utf-8")
+    print("offered languages:", ", ".join(l["tag"] for l in done))
+
+
 def cmd_generate(args):
     entries = load_catalog()
     langs = {l["tag"]: l for l in json.loads(LANGS.read_text(encoding="utf-8"))}
@@ -470,6 +493,7 @@ def cmd_generate(args):
         out = WEB / "src/i18n/messages" / f"{langs[tag]['webLocale']}.json"
         out.write_text(json.dumps(unflatten_like(web_model, flat), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"{tag}: wrote {folder.relative_to(ROOT)}/strings.xml and {out.name}")
+    register(entries, list(langs.values()))
     return 0
 
 
@@ -486,6 +510,28 @@ def cmd_check(args):
                 print(f"ERROR {tag}/{i}: {p}")
                 bad += 1
     print(f"{len(tags)} languages checked: {bad} errors")
+    return 1 if bad else 0
+
+
+def cmd_import(args):
+    """Store translations made outside the API (e.g. by Claude in a session): a JSON file {id: text}. Same validation."""
+    entries = load_catalog()
+    got = json.loads(Path(args.file).read_text(encoding="utf-8"))
+    data = load_lang(args.tag)
+    bad = 0
+    for i, text in got.items():
+        if i not in entries:
+            print(f"{args.tag}/{i}: unknown id")
+            bad += 1
+            continue
+        errs = problems(entries[i], args.tag, text)
+        if errs:
+            print(f"{args.tag}/{i}: {'; '.join(errs)}")
+            bad += 1
+            continue
+        data["texts"][i], data["hashes"][i], data["provenance"][i] = text, entries[i]["hash"], args.source
+    save_lang(data)
+    print(f"{args.tag}: {len(entries) - len(needs_work(entries, data))}/{len(entries)} translated, {bad} rejected")
     return 1 if bad else 0
 
 
@@ -511,6 +557,11 @@ def main():
         p.add_argument("tags", nargs="*" if name == "check" else "+")
         p.add_argument("--batch", type=int, default=40)
         p.set_defaults(fn=fn)
+    imp = sub.add_parser("import")
+    imp.add_argument("tag")
+    imp.add_argument("file")
+    imp.add_argument("--source", default="mt:claude-session")
+    imp.set_defaults(fn=cmd_import)
     args = ap.parse_args()
     return args.fn(args)
 

@@ -19,6 +19,7 @@ object AppLanguages {
     /** Languages of the app until 1.0 (docs/DECISIONS.md), in the order of the system Settings > System Language screen. */
     val system: List<AppLanguage> = listOf(
         AppLanguage("en", "English", "English"),
+        AppLanguage("it", "Italiano", "Italian"),
         AppLanguage("pl", "Polski", "Polish"),
     )
 
