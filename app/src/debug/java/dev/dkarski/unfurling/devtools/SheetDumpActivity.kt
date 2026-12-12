@@ -1,13 +1,16 @@
 package dev.dkarski.unfurling.devtools
 
 import android.app.Activity
+import android.content.res.Configuration
 import android.os.Bundle
 import android.print.PrintAttributes
 import android.print.pdf.PrintedPdfDocument
+import dev.dkarski.unfurling.R
 import dev.dkarski.unfurling.data.PrintKind
 import dev.dkarski.unfurling.data.PrintSettings
 import dev.dkarski.unfurling.print.SheetHabit
 import dev.dkarski.unfurling.print.SheetPainter
+import dev.dkarski.unfurling.print.SheetWords
 import dev.dkarski.unfurling.print.buildSheet
 import dev.dkarski.unfurling.print.sheetFonts
 import dev.dkarski.unfurling.print.sheetWords
@@ -36,9 +39,14 @@ class SheetDumpActivity : Activity() {
         val spec = JSONObject(File(dir, "cases.json").readText())
         val out = File(dir, "sheet").apply { deleteRecursively(); mkdirs() }
         val today = LocalDate.parse(spec.getString("today"))
-        val locale = Locale.forLanguageTag("pl")
-        val words = sheetWords(locale) { kind ->
-            when (kind) { PrintKind.Month -> "Miesiąc: ____________________"; PrintKind.Week -> "Tydzień: ____________________"; PrintKind.Day -> "Data: ____________________" }
+        // A case may name its "locale" (default pl): the titles and the blank-sheet words then come from that language.
+        val wordsByLocale = HashMap<String, SheetWords>()
+        fun wordsFor(tag: String) = wordsByLocale.getOrPut(tag) {
+            val locale = Locale.forLanguageTag(tag)
+            val localized = createConfigurationContext(Configuration(resources.configuration).apply { setLocale(locale) })
+            sheetWords(locale) { kind ->
+                localized.getString(when (kind) { PrintKind.Month -> R.string.print_blank_month; PrintKind.Week -> R.string.print_blank_week; PrintKind.Day -> R.string.print_blank_day })
+            }
         }
         val fonts = sheetFonts(this)
         val lists = spec.getJSONObject("habits")
@@ -60,7 +68,7 @@ class SheetDumpActivity : Activity() {
                 layout = savedOr(look?.optString("layout"), HabitLayout.Boxes), scale = savedOr(look?.optString("scale"), Scale.L), mark = savedOr(look?.optString("mark"), DoneMark.Fill),
             )
             val iconKeys = c.optString("icons").takeIf { it.isNotEmpty() }?.let { key -> spec.getJSONObject("icons").getJSONArray(key).let { a -> List(a.length()) { a.getString(it) } } }
-            val pages = buildSheet(settings, names.mapIndexed { i, name -> SheetHabit(name, iconKeys?.getOrNull(i)) }, style, done, words)
+            val pages = buildSheet(settings, names.mapIndexed { i, name -> SheetHabit(name, iconKeys?.getOrNull(i)) }, style, done, wordsFor(c.optString("locale", "pl")))
             val landscape = pages.first().landscape
             val media = PrintAttributes.MediaSize.ISO_A4.let { if (landscape) it.asLandscape() else it.asPortrait() }
             val attributes = PrintAttributes.Builder().setMediaSize(media).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build()
