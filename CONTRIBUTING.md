@@ -11,7 +11,7 @@ The app is in English and Polish; corrections to either are welcome. Run `script
 and preserve format arguments; see [Translations](docs/TRANSLATIONS.md). No new dependency should be added without a reason in `docs/DECISIONS.md`.
 
 Use a small work branch and describe the behavior changed and the checks performed. Commit messages are one or two
-sentences in the passive voice. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for participation guidelines.
+sentences in the passive voice; the pull request title follows the rules in [Pull requests](#pull-requests). See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for participation guidelines.
 
 ## Build and check
 
@@ -46,21 +46,53 @@ To check R8 on the device with the existing developer debug certificate:
 
 ```sh
 ./gradlew :app:assembleMinifiedTest
-# app/build/outputs/apk/minifiedTest/app-minifiedTest.apk: signed locally, minified, non-debuggable, .test only
+# app/build/outputs/apk/minifiedTest/unfurling-kompakt-<version>-minifiedTest.apk: signed locally, minified, non-debuggable, .test only
 ```
 
 This variant contains no debug activities. It can update the debug `.test` app signed with the same debug certificate.
 It is not a production RC and must not be distributed as one. Use the regular debug `.test` build again after testing.
-The default release task retains its existing production identity/signing configuration.
+The default release task builds an unsigned APK with the production application ID.
 For the native file-result regression, open Data > Export with synthetic data and run
 `python3 scripts/file_lifecycle_test.py --serial SERIAL` (after sourcing `scripts/env.sh`).
 The check kills only the background `.test` process while the system picker is open and requires Data to become ready again.
 
-Release signing is configured through untracked `local.properties`; keys and passwords must
-stay outside Git. Version 1.0.0 uses a dedicated production key. See [release preparation](docs/RELEASING.md).
+Release APKs are signed only by the Release workflow with the app's production key; keys and passwords never
+belong in Git. See [releasing](docs/RELEASING.md).
+
+## Pull requests
+
+Pull requests are squash-merged. The title becomes the commit on `main` and, for `feat`, `fix` and `perf`, a line in
+the changelog. Titles follow [Conventional Commits](https://www.conventionalcommits.org/), checked by CI; release pull
+requests of the bot are exempt.
+
+| Type | Use for | Version |
+|---|---|---|
+| `feat` | a new or improved feature | minor |
+| `fix` | a bug in a published version | patch |
+| `perf` | a speed or memory improvement | patch |
+| `docs`, `ci`, `build`, `chore`, `refactor`, `test` | everything else | none, not in the changelog |
+
+`feat!:` marks a breaking change and makes a major release.
+
+Write the subject for users, as one sentence in the passive voice that starts with a capital letter and has no final
+period: `feat: Daily notes were added`, not `feat: add NoteStore`. Judge it against the latest published release:
+clearer texts are `feat`, not `fix`, and a change to something new in the same unreleased version gets no line of its
+own.
+
+If a pull request has several user-visible changes, list them at the end of its description. Each line becomes a
+changelog entry:
+
+```text
+BEGIN_COMMIT_OVERRIDE
+feat: Daily notes were added
+fix: The note list no longer jumps to the top after a language change
+END_COMMIT_OVERRIDE
+```
+
 
 ## Project documentation
 
+- [Releasing and signing](docs/RELEASING.md)
 - [Acceptance scenarios](docs/ACCEPTANCE.md)
 - [Interchange format and synthetic fixtures](contract/README.md)
 - [Translations](docs/TRANSLATIONS.md)
