@@ -7,8 +7,8 @@ and messages/<locale>.json (WEB). Standard library only.
 
   translate.py catalog              build docs/i18n/catalog.json from the current English texts of both platforms
   translate.py reuse                copy approved translations of identical texts from the sibling apps (no API)
-  translate.py translate TAG...     machine-translate missing or changed texts with the Claude API (needs ANTHROPIC_API_KEY)
-  translate.py import TAG FILE.json store translations made by Claude in a session (same validation)
+  translate.py brief TAG [--out F]  the translator's brief: rules, glossary and the texts still missing or changed
+  translate.py import TAG FILE.json store the translation (JSON {id: text}) made from that brief, validated
   translate.py generate TAG...      write the APK and WEB files for languages whose translation is complete
   translate.py check [TAG...]       validate stored translations (placeholders, tags, plural categories, lengths)
   translate.py status               per language: how many texts are translated, by which source
@@ -25,8 +25,6 @@ import json
 import os
 import re
 import sys
-import urllib.error
-import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -41,7 +39,6 @@ WEB = Path(os.environ.get("UNFURLING_WEB", ROOT.parent / "ink-unfurling-web"))
 SHORT_FILE = ROOT / "scripts/i18n_short_labels.txt"
 SIBLINGS = ["ink-lifepoints-apk-e", "ink-diceroller-apk-e", "ink-app-template"]
 SPECIAL = {"he": "iw", "id": "in", "zh-Hans": "b+zh+Hans", "zh-Hant": "b+zh+Hant", "fil": "b+fil"}
-MODEL = os.environ.get("UNFURLING_MT_MODEL", "claude-sonnet-5-5")
 
 # CLDR cardinal plural categories per language (languages without an entry use one + other).
 _P = {
@@ -377,52 +374,22 @@ Texts:
 {json.dumps(items, ensure_ascii=False, indent=1)}"""
 
 
-def call_claude(prompt, key):
-    body = json.dumps({"model": MODEL, "max_tokens": 16000, "messages": [{"role": "user", "content": prompt}]}).encode()
-    req = urllib.request.Request("https://api.anthropic.com/v1/messages", body,
-                                 {"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as r:
-        reply = json.loads(r.read())
-    text = "".join(b.get("text", "") for b in reply["content"])
-    return json.loads(text[text.index("{"):text.rindex("}") + 1])
-
-
-def cmd_translate(args):
-    key = os.environ.get("ANTHROPIC_API_KEY")
-    if not key:
-        sys.exit("ANTHROPIC_API_KEY is not set: nothing sent. The catalog, glossary and prompts are ready; "
-                 "set the key and run again (only missing or changed texts are translated).")
+def cmd_brief(args):
+    """Brief for whoever translates (a session or a subagent): rules, glossary and the texts still missing or changed."""
     entries = load_catalog()
     langs = {l["tag"]: l for l in json.loads(LANGS.read_text(encoding="utf-8"))}
-    failed = 0
-    for tag in args.tags:
-        if tag in ("en", "pl"):
-            continue
-        data = load_lang(tag)
-        todo = needs_work(entries, data)
-        for n in range(0, len(todo), args.batch):
-            chunk = [(i, entries[i]) for i in todo[n:n + args.batch]]
-            for attempt in (1, 2):
-                try:
-                    got = call_claude(prompt_for(chunk, tag, langs[tag]), key)
-                except (urllib.error.URLError, ValueError, KeyError) as exc:
-                    print(f"{tag}: request failed: {exc}")
-                    got = {}
-                retry = []
-                for i, e in chunk:
-                    if i in got and not problems(e, tag, got[i]):
-                        data["texts"][i], data["hashes"][i], data["provenance"][i] = got[i], e["hash"], f"mt:{MODEL}"
-                    else:
-                        retry.append((i, e))
-                chunk = retry
-                if not chunk:
-                    break
-            failed += len(chunk)
-            for i, e in chunk:
-                print(f"{tag}/{i}: not accepted ({problems(e, tag, '') if i not in got else problems(e, tag, got[i])})")
-            save_lang(data)
-        print(f"{tag}: {len(entries) - len(needs_work(entries, data))}/{len(entries)} translated")
-    return 1 if failed else 0
+    tag = args.tag
+    todo = needs_work(entries, load_lang(tag))
+    if not todo:
+        print(f"{tag}: nothing to translate", file=sys.stderr)
+        return 0
+    text = prompt_for([(i, entries[i]) for i in todo], tag, langs[tag])
+    if args.out:
+        Path(args.out).write_text(text + "\n", encoding="utf-8")
+        print(f"{tag}: brief for {len(todo)} texts in {args.out}")
+    else:
+        print(text)
+    return 0
 
 
 # ---------------------------------------------------------------- generating files
@@ -552,11 +519,14 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, fn in (("catalog", cmd_catalog), ("reuse", cmd_reuse), ("status", cmd_status)):
         sub.add_parser(name).set_defaults(fn=fn)
-    for name, fn in (("translate", cmd_translate), ("generate", cmd_generate), ("check", cmd_check)):
+    for name, fn in (("generate", cmd_generate), ("check", cmd_check)):
         p = sub.add_parser(name)
         p.add_argument("tags", nargs="*" if name == "check" else "+")
-        p.add_argument("--batch", type=int, default=40)
         p.set_defaults(fn=fn)
+    brief = sub.add_parser("brief")
+    brief.add_argument("tag")
+    brief.add_argument("--out")
+    brief.set_defaults(fn=cmd_brief)
     imp = sub.add_parser("import")
     imp.add_argument("tag")
     imp.add_argument("file")
