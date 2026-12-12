@@ -78,6 +78,7 @@ class JournalTest {
         j.toggle(key.habitId, key.date)
         val before = memory.entries[key]!!.updatedAt
         j.clock = clock("2026-11-20T12:00:00Z")
+        j.refreshToday() // the system tells the app about a changed clock
         j.toggle(key.habitId, key.date)
         assertEquals(Entry(false, before + 1), memory.entries[key])
     }
@@ -86,8 +87,27 @@ class JournalTest {
         val j = journal().apply { add("A") }
         assertFalse(j.toggle(j.id("A"), wednesday.plusDays(1)))
         j.clock = clock("2026-11-26T00:00:01Z") // midnight passed, nobody told the journal
-        assertTrue(j.toggle(j.id("A"), wednesday.plusDays(1)))
+        assertFalse(j.toggle(j.id("A"), wednesday.plusDays(1))) // the day turned under the finger: shown, not written
         assertEquals(wednesday.plusDays(1), j.today)
+        assertFalse(j.isDone(j.id("A"), wednesday.plusDays(1)))
+        assertTrue(j.toggle(j.id("A"), wednesday.plusDays(1))) // the next tap is on the day now shown
+    }
+
+    @Test fun `a tap on the old day just after midnight writes nothing`() {
+        val j = journal("2026-11-25T23:59:59Z").apply { add("A") }
+        j.clock = clock("2026-11-26T00:00:00Z")
+        assertFalse(j.toggle(j.id("A"), wednesday))
+        assertFalse(j.isDone(j.id("A"), wednesday))
+        assertEquals(wednesday.plusDays(1), j.today)
+        assertTrue(j.toggle(j.id("A"), wednesday)) // a past day is still markable once the new day is on screen
+        assertTrue(j.isDone(j.id("A"), wednesday))
+    }
+
+    @Test fun `the time to the next day counts to its first second`() {
+        assertEquals(12 * 3600_000L + 1000, journal("2026-11-25T12:00:00Z").millisToNextDay())
+        assertEquals(1500L, journal("2026-11-25T23:59:59.500Z").millisToNextDay()) // half a second left, plus one
+        val warsaw = Journal(memory, now, now, clock("2026-11-25T22:30:00Z", ZoneId.of("Europe/Warsaw")))
+        assertEquals(30 * 60_000L + 1000, warsaw.millisToNextDay()) // 23:30 in Warsaw: half an hour to its midnight
     }
 
     @Test fun `the day is local`() {

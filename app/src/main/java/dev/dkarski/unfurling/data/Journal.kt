@@ -91,10 +91,23 @@ class Journal(private val storage: HabitStorage, private val io: Executor, priva
         return cells.getOrPut(key) { mutableStateOf(entries[key]?.done == true) }.value
     }
 
-    /** False when nothing changed: a future day, whatever the screen still shows. */
+    /** Milliseconds until the first second of the next local day (never less than a second). */
+    fun millisToNextDay(): Long {
+        val zone = clock.zone
+        val next = LocalDate.now(clock).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        return (next + 1000 - clock.millis()).coerceAtLeast(1000)
+    }
+
+    /**
+     * False when nothing changed: a future day, whatever the screen still shows, or a day that turned since the screen
+     * was drawn. Such a tap only moves [today] on (the screen follows) and writes nothing, so a mark never lands on a
+     * day other than the one the person saw.
+     */
     fun toggle(habitId: String, date: LocalDate): Boolean {
         if (replacing) return false
+        val seen = today
         refreshToday()
+        if (today != seen) return false
         if (date > today || habits.orEmpty().none { it.id == habitId }) return false
         val key = EntryKey(habitId, date)
         val old = entries[key]
