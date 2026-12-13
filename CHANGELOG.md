@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/dkarski/unfurling/compare/v1.1.0...v1.1.1) (2026-12-13)
+
+
+### Improvements
+
+* The app icon was refined to better match the native Mudita Kompakt icon style ([#18](https://github.com/dkarski/unfurling/issues/18)) ([ef3348f](https://github.com/dkarski/unfurling/commit/ef3348f37b29f8baa0f026c35b178f5517a5452c))
+
 ## [1.1.0](https://github.com/dkarski/unfurling/compare/v1.0.0...v1.1.0) (2026-12-12)
 
 
