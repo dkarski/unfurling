@@ -7,5 +7,5 @@ require_device
 
 mkdir -p "$PROJECT_ROOT/screenshots"
 OUT="$PROJECT_ROOT/screenshots/${1:-$(date +%Y%m%d-%H%M%S)}.png"
-adb exec-out screencap -p > "$OUT"
+python3 "$PROJECT_ROOT/scripts/kompakt_device.py" --screenshot "$OUT" >/dev/null
 echo "$OUT"

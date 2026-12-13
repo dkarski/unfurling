@@ -9,7 +9,7 @@ require_device
 PKG=dev.dkarski.unfurling.test
 CASES=${1:?cases.json}; OUT=${2:?output dir}
 DIR=/sdcard/Android/data/$PKG/files
-adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
+python3 "$PROJECT_ROOT/scripts/kompakt_device.py" >/dev/null
 adb shell mkdir -p "$DIR"
 adb push "$CASES" "$DIR/cases.json" >/dev/null
 adb shell rm -rf "$DIR/sheet"

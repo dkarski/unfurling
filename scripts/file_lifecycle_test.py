@@ -19,6 +19,9 @@ parser.add_argument('--serial', required=True)
 parser.add_argument('--out', type=Path, default=Path('screenshots/file-lifecycle'))
 args = parser.parse_args()
 os.environ['ANDROID_SERIAL'] = args.serial
+import uitest as ui  # noqa: E402
+# This authorized workflow deliberately opens Android's SAF picker.
+ui.EXTERNAL_PACKAGES = ("com.android.documentsui", "com.google.android.documentsui")
 from uitest import APP, adb, find, nodes, shot, tap, typ, wake  # noqa: E402
 
 assert APP == 'dev.dkarski.unfurling.test'
