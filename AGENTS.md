@@ -20,8 +20,10 @@ E Ink 4.3" 800×480, no Google services). Real-device behaviour beats emulator b
   WebView, React Native/JS runtimes, analytics SDKs.
 - No `INTERNET` permission unless a feature really needs it. No new permissions without a recorded reason.
 
+Follow [Ink Shared](CONTRIBUTING.md#ink-shared) for Gradle inputs, upgrades and rollback.
+
 ## E Ink rules
-- Black and white only: no grey, also not for disabled states (draw them dotted, see `components/AppButton.kt`).
+- Black and white only: no grey, also not for disabled states (draw them dotted, see Ink UI and the local header and outlined controls in `components/AppButton.kt`).
   No gradients, no shadows (borders/dividers instead). A dark theme swaps black and white (`DarkColors` in
   `ui/theme/AppTheme.kt`).
 - No animations, transitions, ripples, spinners or auto-refreshing content. Loading states are static.

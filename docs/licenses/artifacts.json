@@ -410,6 +410,12 @@
     "noticeHashes": []
   },
   {
+    "coordinate": "dev.dkarski.ink:ink-ui:0.2.0",
+    "sha256": "e64ea34083310cfa1d0a6e5029ee705bf5cc5536b432903a1f965c16bac19050",
+    "noticeFiles": [],
+    "noticeHashes": []
+  },
+  {
     "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:2.0.21",
     "sha256": "f31cc53f105a7e48c093683bbd5437561d1233920513774b470805641bedbc09",
     "noticeFiles": [],

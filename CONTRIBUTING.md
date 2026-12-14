@@ -17,7 +17,7 @@ sentences in the passive voice; the pull request title follows the rules in [Pul
 
 On macOS, install Android Studio and the Android SDK (platform 35, build-tools 35 and
 platform-tools). `scripts/env.sh` uses the bundled JBR; `KOMPAKT_JAVA_HOME` and `ANDROID_HOME`
-can override the defaults. The build targets Java 17 and Android API 31 or later.
+can override the defaults. Set up [Ink Shared](#ink-shared) before running Gradle. The build targets Java 17 and Android API 31 or later.
 
 ```sh
 source scripts/env.sh
@@ -100,3 +100,26 @@ END_COMMIT_OVERRIDE
 - [Runtime dependency notices](docs/licenses/README.md)
 
 Device commands require the intended `ANDROID_SERIAL`. Read [device readiness](docs/DEVICE.md) before installation or UI checks; build first and install on that serial only.
+
+## Ink Shared
+
+For a pinned build, set `ORG_GRADLE_PROJECT_inkUiRepo` to the absolute path of a Maven
+repository containing the Ink UI version in `gradle/libs.versions.toml`, including Gradle
+module metadata. This also covers the test and licence scripts. With other dependencies
+cached, run `./gradlew --offline :app:assembleDebug :app:assembleRelease`.
+This branch requires a local artifact until public distribution is available.
+
+For work on Ink UI 0.2.0 sources, set `KOMPAKT_JAVA_HOME` to a JDK 17 installation
+before sourcing `scripts/env.sh`. With JBR 21 the library targets different JVM versions
+for Kotlin and Java. Then `./gradlew --offline --include-build "$UI" :app:assembleDebug`
+uses the Ink Shared ui directory in place of the pinned artifact. Verify the pin without
+substitution. Change the version, affected imports and [runtime notices](docs/licenses/README.md)
+together. Revert that set together. For 0.1.0 restore the local AppButton and its imports
+while keeping the library divider. Check habit creation, archive selection and data exchange in both themes.
+
+Ink Tools runs from the checkout with Python 3.9+. Before and after a delivery, run
+`python3 scripts/check-ink-tools.py` and compare `python3 scripts/store_shots.py --plan`.
+Stop if integrity fails. Update the manifest `scripts/ink_tools.lock.json` and the files
+it lists from one trusted delivery in a separate commit. Revert that commit to roll back.
+Keep journal scenes in `scripts/store_shots_config.py` and device operations in
+`scripts/uitest.py`. Tools and UI can be updated independently.

@@ -67,6 +67,7 @@ com.google.auto.value:auto-value-annotations:1.6.3
 com.google.guava:listenablefuture:1.0
 com.google.zxing:core:3.5.3
 com.mudita:MMD-android:1.0.2
+dev.dkarski.ink:ink-ui:0.2.0
 org.jetbrains.kotlin:kotlin-stdlib:2.0.21
 org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1
 org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.1
