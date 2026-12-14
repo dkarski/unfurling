@@ -51,7 +51,7 @@ import dev.dkarski.unfurling.R
 import dev.dkarski.unfurling.data.Habit
 import dev.dkarski.unfurling.data.monday
 import dev.dkarski.unfurling.data.weekFrom
-import dev.dkarski.unfurling.ui.components.DottedDivider
+import dev.dkarski.ink.ui.DottedDivider
 import dev.dkarski.unfurling.ui.components.HeaderOutlinedButton
 import dev.dkarski.unfurling.ui.components.SecondaryLayout
 import dev.dkarski.unfurling.ui.style.AppStyle

@@ -46,9 +46,9 @@ import com.mudita.mmd.components.text.TextMMD
 import dev.dkarski.unfurling.R
 import dev.dkarski.unfurling.data.PrintKind
 import dev.dkarski.unfurling.data.PrintSettings
-import dev.dkarski.unfurling.ui.components.AppButton
+import dev.dkarski.ink.ui.AppButton
 import dev.dkarski.unfurling.ui.components.AppOutlinedButton
-import dev.dkarski.unfurling.ui.components.DottedDivider
+import dev.dkarski.ink.ui.DottedDivider
 import dev.dkarski.unfurling.ui.components.SecondaryLayout
 import dev.dkarski.unfurling.ui.components.drawDottedBox
 import dev.dkarski.unfurling.ui.style.AppStyle

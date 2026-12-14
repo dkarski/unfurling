@@ -12,14 +12,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
-import dev.dkarski.unfurling.ui.components.DottedDivider
+import dev.dkarski.ink.ui.DottedDivider
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.mudita.mmd.components.checkbox.CheckboxMMD
 import com.mudita.mmd.components.lazy.LazyColumnMMD
-import dev.dkarski.unfurling.ui.components.AppButton
+import dev.dkarski.ink.ui.AppButton
 import dev.dkarski.unfurling.ui.components.HeaderOutlinedButton
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll

@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mudita.mmd.components.text.TextMMD
 import dev.dkarski.unfurling.R
-import dev.dkarski.unfurling.ui.components.DottedDivider
+import dev.dkarski.ink.ui.DottedDivider
 import dev.dkarski.unfurling.ui.style.AppStyle
 import dev.dkarski.unfurling.ui.style.DoneMark
 import dev.dkarski.unfurling.ui.style.HabitLayout

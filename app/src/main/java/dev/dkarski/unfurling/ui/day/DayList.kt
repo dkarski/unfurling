@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.sp
 import com.mudita.mmd.components.lazy.LazyColumnMMD
 import com.mudita.mmd.components.text.TextMMD
 import dev.dkarski.unfurling.data.Habit
-import dev.dkarski.unfurling.ui.components.DottedDivider
+import dev.dkarski.ink.ui.DottedDivider
 import dev.dkarski.unfurling.ui.formatDate
 import dev.dkarski.unfurling.ui.style.AppStyle
 import dev.dkarski.unfurling.ui.style.DoneMark

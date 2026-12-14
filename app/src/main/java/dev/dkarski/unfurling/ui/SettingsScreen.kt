@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.mudita.mmd.components.switcher.SwitchMMD
 import com.mudita.mmd.components.text.TextMMD
 import dev.dkarski.unfurling.R
-import dev.dkarski.unfurling.ui.components.DottedDivider
+import dev.dkarski.ink.ui.DottedDivider
 import dev.dkarski.unfurling.ui.theme.AppTheme
 
 /** Rows of every list. MMD draws 65 to 80 dp; the user chose 64 to see more habits. */

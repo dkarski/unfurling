@@ -18,7 +18,7 @@ import dev.dkarski.unfurling.R
 import dev.dkarski.unfurling.data.exchange.QR_CAPACITY
 import dev.dkarski.unfurling.data.exchange.QR_CAPACITY_LARGE
 import dev.dkarski.unfurling.data.exchange.toParts
-import dev.dkarski.unfurling.ui.components.AppButton
+import dev.dkarski.ink.ui.AppButton
 import dev.dkarski.unfurling.ui.components.AppOutlinedButton
 import dev.dkarski.unfurling.ui.components.SecondaryLayout
 import dev.dkarski.unfurling.ui.theme.AppTheme

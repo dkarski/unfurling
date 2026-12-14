@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.mudita.mmd.components.text.TextMMD
 import dev.dkarski.unfurling.R
 import dev.dkarski.unfurling.data.Habit
-import dev.dkarski.unfurling.ui.components.AppButton
+import dev.dkarski.ink.ui.AppButton
 import dev.dkarski.unfurling.ui.components.AppOutlinedButton
 import dev.dkarski.unfurling.ui.components.SecondaryLayout
 import dev.dkarski.unfurling.ui.style.HabitIcon

@@ -46,7 +46,7 @@ import com.mudita.mmd.components.text.TextMMD
 import dev.dkarski.unfurling.R
 import dev.dkarski.unfurling.data.AppLanguage
 import dev.dkarski.unfurling.data.AppLanguages
-import dev.dkarski.unfurling.ui.components.DottedDivider
+import dev.dkarski.ink.ui.DottedDivider
 import dev.dkarski.unfurling.ui.components.SecondaryLayout
 import dev.dkarski.unfurling.ui.theme.AppTheme
 
