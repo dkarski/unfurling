@@ -1,0 +1,8 @@
+{
+  "files": {
+    "scripts/ink_tools/__init__.py": "3cae3a8da1d2991edab1c7f066fb5a2a30cb4670d2b6de155562bc029003449d",
+    "scripts/ink_tools/store_shots.py": "3b762369188447e720dfbf31f3d2607c84b39e1dc0d08ac84e8a19131aad1a4e",
+    "scripts/store_shots.py": "637f249fbcc61b9d494475569f1c79dd70c4e947af3752e7666c0424e960d52d"
+  },
+  "version": "0.1.1"
+}
