@@ -71,7 +71,9 @@ def save(name, recreate):
         assert 'documentsui' in adb('shell', 'dumpsys', 'window').lower()
         adb('shell', 'am', 'kill', APP)  # background app only; never force-stop a pending picker result
         time.sleep(1)
-        assert not adb('shell', 'pidof', APP).strip()
+        # pidof exits with 1 for an absent process, which the device helper reports as an error.
+        processes = adb('shell', 'ps', '-A', '-o', 'NAME').splitlines()
+        assert 'system_server' in processes and APP not in processes, 'Expected the test process to stop'
     labels = [n['t'] or n['d'] for n in nodes()]
     tap(next(label for label in ['SAVE', 'Save', 'ZAPISZ', 'Zapisz'] if label in labels))
     result = args.out / name
