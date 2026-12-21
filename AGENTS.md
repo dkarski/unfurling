@@ -50,6 +50,14 @@ Steps, tools and the reasons are in `docs/i18n/LOCALIZATION.md`; this is the sho
 - English text change: `catalog`, `status --strict`, then translate only what `brief` lists. Never retranslate everything.
 - Do not hand-edit generated `values-*/strings.xml` or WEB messages: change `docs/i18n/translations/<tag>.json` via `import`.
 
+## Device readiness
+
+Before authorized device work, read [docs/DEVICE.md](docs/DEVICE.md) and use `scripts/kompakt_device.py`.
+Do not implement another wake/unlock fallback. The helper handles Android keyguard and Mudita NotificationShade,
+selects one device, verifies the active window and captures screenshot evidence. Inspect the image or confirm a touch.
+Never change security settings or screen timeouts to make tests pass. Explicit restrictions on physical-device use
+still apply; an authorized install/review includes normal wake and dismissal. A real credential prompt needs the user.
+
 ## Commands (run from the repo root)
 - `scripts/run.sh`: build debug, install on the connected device, launch.
 - `scripts/shot.sh [name]`: screenshot to `screenshots/`. Look at it after every UI change.
@@ -60,4 +68,4 @@ Steps, tools and the reasons are in `docs/i18n/LOCALIZATION.md`; this is the sho
 - `./gradlew :app:assembleDebug`: compile check without a device (source `scripts/env.sh` first).
 - `python3 scripts/licenses.py`: regenerate runtime licence notices after a dependency change.
 - `python3 scripts/uitest.py smoke`: device check of the shared screens on the `.test` app
-  (`./gradlew :app:installDebug -PtestInstall` first). Never test on `.debug`, it may hold real data.
+  (build with `assembleDebug -PtestInstall`, then install the APK using `adb -s SERIAL install -r`). Never test on `.debug`, it may hold real data.

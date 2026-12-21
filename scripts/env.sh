@@ -20,16 +20,9 @@ export TEST_APP_ID="$APP_ID.test" # gradlew -PtestInstall and minifiedTest
 export RELEASE_APP_ID="$APP_ID"
 export MAIN_ACTIVITY="$APP_ID.MainActivity"
 
-# With an emulator and a phone connected at once, target the physical Kompakt unless ANDROID_SERIAL is set.
-if [[ -z "${ANDROID_SERIAL:-}" ]]; then
-  PHYSICAL="$(adb devices 2>/dev/null | awk 'NR>1 && $2=="device" && $1 !~ /^emulator-/ {print $1; exit}')"
-  [[ -n "$PHYSICAL" ]] && export ANDROID_SERIAL="$PHYSICAL"
-fi
-
+# Resolve a single device on demand; never silently prefer the physical phone over an emulator.
 # Fails with a clear message when no device/emulator is connected.
 require_device() {
-  if ! adb get-state >/dev/null 2>&1; then
-    echo "No device found. Connect the Kompakt over USB with USB debugging enabled (check: adb devices)." >&2
-    exit 1
-  fi
+  ANDROID_SERIAL="$(python3 "$PROJECT_ROOT/scripts/kompakt_device.py" --select)" || return 1
+  export ANDROID_SERIAL
 }

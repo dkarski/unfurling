@@ -29,7 +29,8 @@ python3 scripts/launcher_icon.py check   # themed icon: the monochrome layer mus
 For a connected device with USB debugging authorized:
 
 ```sh
-./gradlew :app:installDebug -PtestInstall
+./gradlew :app:assembleDebug -PtestInstall
+adb -s "$ANDROID_SERIAL" install -r "$(python3 -c 'import json,pathlib; p=pathlib.Path("app/build/outputs/apk/debug/output-metadata.json"); print(p.parent / json.loads(p.read_text())["elements"][0]["outputFile"])')"
 adb shell am start -n dev.dkarski.unfurling.test/dev.dkarski.unfurling.MainActivity
 ```
 
@@ -97,3 +98,5 @@ END_COMMIT_OVERRIDE
 - [Interchange format and synthetic fixtures](contract/README.md)
 - [Translations](docs/TRANSLATIONS.md)
 - [Runtime dependency notices](docs/licenses/README.md)
+
+Device commands require the intended `ANDROID_SERIAL`. Read [device readiness](docs/DEVICE.md) before installation or UI checks; build first and install on that serial only.

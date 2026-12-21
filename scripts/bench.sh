@@ -21,13 +21,13 @@ fi
 echo "== $PKG on $(adb shell getprop ro.product.model | tr -d '\r'), Android $(adb shell getprop ro.build.version.release | tr -d '\r')"
 
 # A locked or sleeping screen gives no TotalTime: wake and unlock first.
-adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 2
+python3 "$PROJECT_ROOT/scripts/kompakt_device.py" >/dev/null
 
 # Cold start: force-stop before every launch, read TotalTime from am start -W.
 times=()
 for i in $(seq 1 "$RUNS"); do
   adb shell am force-stop "$PKG"
-  adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard # the panel may lock between runs
+  python3 "$PROJECT_ROOT/scripts/kompakt_device.py" >/dev/null # recover from auto-lock without changing settings
   sleep 1
   t="$(adb shell am start -W -n "$PKG/$ACT" | tr -d '\r' | awk -F': ' '/TotalTime/ {print $2}')"
   times+=("$t")
