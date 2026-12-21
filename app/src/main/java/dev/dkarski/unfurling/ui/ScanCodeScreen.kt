@@ -26,7 +26,7 @@ import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.progress_indicator.LinearProgressIndicatorMMD
 import dev.dkarski.unfurling.R
 import dev.dkarski.unfurling.data.exchange.ExchangeProblem
-import dev.dkarski.unfurling.ui.components.AppButton
+import dev.dkarski.ink.ui.AppButton
 import dev.dkarski.unfurling.ui.components.AppOutlinedButton
 import dev.dkarski.unfurling.ui.components.SecondaryLayout
 import kotlinx.coroutines.Dispatchers

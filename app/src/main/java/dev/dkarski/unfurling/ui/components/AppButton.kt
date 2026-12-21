@@ -46,13 +46,6 @@ val ButtonHeight = 48.dp
 /** MMD Button, size small, for top bars. */
 private val SmallButtonHeight = 36.dp
 
-/** The black button: the expected choice, one on a screen. Not enabled: dotted instead of MMD's grey. */
-@Composable
-fun AppButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth(), enabled: Boolean = true) {
-    if (enabled) ButtonMMD(onClick, modifier.height(ButtonHeight)) { Label(text) }
-    else DottedButton(text, null, modifier.height(ButtonHeight))
-}
-
 /** The outlined button: every other choice. */
 @Composable
 fun AppOutlinedButton(

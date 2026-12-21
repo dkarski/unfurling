@@ -40,7 +40,7 @@ import com.mudita.mmd.components.text.TextMMD
 import dev.dkarski.unfurling.R
 import dev.dkarski.unfurling.ui.components.Illustration
 import dev.dkarski.unfurling.ui.components.Scene
-import dev.dkarski.unfurling.ui.components.DottedDivider
+import dev.dkarski.ink.ui.DottedDivider
 import dev.dkarski.unfurling.ui.theme.AppTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

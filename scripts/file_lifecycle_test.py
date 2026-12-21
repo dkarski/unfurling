@@ -19,6 +19,9 @@ parser.add_argument('--serial', required=True)
 parser.add_argument('--out', type=Path, default=Path('screenshots/file-lifecycle'))
 args = parser.parse_args()
 os.environ['ANDROID_SERIAL'] = args.serial
+import uitest as ui  # noqa: E402
+# This authorized workflow deliberately opens Android's SAF picker.
+ui.EXTERNAL_PACKAGES = ("com.android.documentsui", "com.google.android.documentsui")
 from uitest import APP, adb, find, nodes, shot, tap, typ, wake  # noqa: E402
 
 assert APP == 'dev.dkarski.unfurling.test'
@@ -68,7 +71,9 @@ def save(name, recreate):
         assert 'documentsui' in adb('shell', 'dumpsys', 'window').lower()
         adb('shell', 'am', 'kill', APP)  # background app only; never force-stop a pending picker result
         time.sleep(1)
-        assert not adb('shell', 'pidof', APP).strip()
+        # pidof exits with 1 for an absent process, which the device helper reports as an error.
+        processes = adb('shell', 'ps', '-A', '-o', 'NAME').splitlines()
+        assert 'system_server' in processes and APP not in processes, 'Expected the test process to stop'
     labels = [n['t'] or n['d'] for n in nodes()]
     tap(next(label for label in ['SAVE', 'Save', 'ZAPISZ', 'Zapisz'] if label in labels))
     result = args.out / name

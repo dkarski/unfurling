@@ -32,7 +32,7 @@ import com.mudita.mmd.components.radio_button.RadioButtonMMD
 import dev.dkarski.unfurling.R
 import dev.dkarski.unfurling.data.Habit
 import dev.dkarski.unfurling.ui.components.AppOutlinedButton
-import dev.dkarski.unfurling.ui.components.DottedDivider
+import dev.dkarski.ink.ui.DottedDivider
 import dev.dkarski.unfurling.ui.components.HeaderButton
 import dev.dkarski.unfurling.ui.components.SecondaryLayout
 import dev.dkarski.unfurling.ui.style.HabitIcon

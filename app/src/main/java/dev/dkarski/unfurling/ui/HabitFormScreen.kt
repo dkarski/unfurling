@@ -56,7 +56,7 @@ import com.mudita.mmd.components.text_field.TextFieldDefaultsMMD
 import dev.dkarski.unfurling.R
 import dev.dkarski.unfurling.data.HABIT_NAME_MAX
 import dev.dkarski.unfurling.data.cleanName
-import dev.dkarski.unfurling.ui.components.DottedDivider
+import dev.dkarski.ink.ui.DottedDivider
 import dev.dkarski.unfurling.ui.components.HeaderButton
 import dev.dkarski.unfurling.ui.components.SecondaryLayout
 import dev.dkarski.unfurling.ui.style.HabitIcon

@@ -41,9 +41,9 @@ import com.mudita.mmd.components.lazy.LazyColumnMMD
 import com.mudita.mmd.components.text.TextMMD
 import dev.dkarski.unfurling.R
 import dev.dkarski.unfurling.data.Habit
-import dev.dkarski.unfurling.ui.components.AppButton
+import dev.dkarski.ink.ui.AppButton
 import dev.dkarski.unfurling.ui.components.AppOutlinedButton
-import dev.dkarski.unfurling.ui.components.DottedDivider
+import dev.dkarski.ink.ui.DottedDivider
 import dev.dkarski.unfurling.ui.components.EmptyState
 import dev.dkarski.unfurling.ui.components.Scene
 import dev.dkarski.unfurling.ui.components.HeaderIcon

@@ -1,4 +1,4 @@
-"""Helpers for short UI checks on the device, only in the separate .test app (./gradlew :app:installDebug -PtestInstall).
+"""Helpers for short UI checks on the device, only in the separate .test app (build assembleDebug -PtestInstall, then install on one serial; docs/DEVICE.md).
 
     import sys; sys.path.insert(0, "scripts"); from uitest import *
     wake(); seed([("Odpoczynek", "crozier", 0.8), ("Rozciąganie", "frond", 0.6), ("Woda", "leaf-droplet", 0.7),
@@ -16,18 +16,21 @@ import tempfile
 import time
 import uuid
 from pathlib import Path
+from kompakt_device import Device
+
+_device = Device()
+EXTERNAL_PACKAGES = ()  # explicitly allowed only by a workflow that opens a system picker
 
 APP = "dev.dkarski.unfurling.test"  # never .debug: that one holds a real journal
 
 
 def adb(*args, raw=False):
-    out = subprocess.run(["adb", *args], capture_output=True).stdout
+    out = _device.run(*args, raw=True)
     return out if raw else out.decode(errors="replace")
 
 
 def wake():
-    adb("shell", "input", "keyevent", "KEYCODE_WAKEUP"); time.sleep(1)
-    adb("shell", "wm", "dismiss-keyguard"); time.sleep(2)
+    _device.ready()
 
 
 def start():
@@ -39,6 +42,7 @@ def kill():
 
 
 def nodes():
+    _device.ready(package=APP, allowed_packages=EXTERNAL_PACKAGES)
     xml = ""
     for _ in range(4):
         adb("shell", "rm", "-f", "/sdcard/u.xml"); adb("shell", "uiautomator", "dump", "/sdcard/u.xml")
@@ -66,7 +70,6 @@ def _center(text):
     n = find(text)
     assert n, ("not found", text, [x["t"] or x["d"] for x in nodes() if x["t"] or x["d"]])
     x1, y1, x2, y2 = n["b"]
-    adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
     return str((x1 + x2) // 2), str((y1 + y2) // 2)
 
 
