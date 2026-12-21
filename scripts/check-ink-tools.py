@@ -10,6 +10,8 @@ lock = json.loads((root / 'scripts/ink_tools.lock.json').read_text())
 version = lock['version']
 files = lock['files']
 expected = {'scripts/store_shots.py', 'scripts/ink_tools/__init__.py', 'scripts/ink_tools/store_shots.py'}
+if version != '0.1.1' and version != '0.1.0':
+    expected.add('scripts/ink_tools/acceptance.py')
 if not re.fullmatch(r'\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?', version) or set(files) != expected:
     raise SystemExit('Invalid Ink Tools manifest')
 for name in sorted(expected):

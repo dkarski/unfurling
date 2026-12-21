@@ -8,12 +8,11 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        providers.gradleProperty("inkUiRepo").orNull?.let { repo ->
-            maven {
-                url = uri(repo)
-                metadataSources { gradleMetadata() }
-                content { includeModule("dev.dkarski.ink", "ink-ui") }
-            }
+        // Ink UI from the public repository; -PinkUiRepo=<directory or URL> overrides it.
+        maven {
+            url = uri(providers.gradleProperty("inkUiRepo").getOrElse("https://dkarski.github.io/ink-shared/"))
+            metadataSources { gradleMetadata() }
+            content { includeModule("dev.dkarski.ink", "ink-ui") }
         }
         google()
         mavenCentral()

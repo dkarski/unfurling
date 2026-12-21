@@ -17,10 +17,12 @@ import os
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 SIZE = (480, 800)
 DEMO = 'com.android.systemui.demo'
+STAY_ON = 'stay_on_while_plugged_in'
 
 
 def demo(ui, *commands):
@@ -36,6 +38,22 @@ def demo_on(ui):
     demo(ui, ['network', '-e', 'wifi', 'hide'], ['network', '-e', 'mobile', 'hide'])
     demo(ui, ['notifications', '-e', 'visible', 'false'])
     time.sleep(1)
+
+
+def read_setting(ui, key):
+    return ui.adb('shell', 'settings', 'get', 'global', key).strip()
+
+
+def restore_setting(ui, key, value):
+    """Puts back a global setting read by read_setting(). A setting that did not exist is deleted again."""
+    if value in ('', 'null'):
+        ui.adb('shell', 'settings', 'delete', 'global', key)
+    else:
+        ui.adb('shell', 'settings', 'put', 'global', key, value)
+
+
+def set_clock_from_host(ui):
+    ui.adb('shell', 'cmd', 'alarm', 'set-time', str(int(time.time() * 1000)))
 
 
 def freeze_time(ui, when):
@@ -55,12 +73,45 @@ def freeze_time(ui, when):
 def restore_time(ui, state):
     """Puts the clock back from the host clock and restores the automatic time setting."""
     auto, _ = state
-    ui.adb('shell', 'cmd', 'alarm', 'set-time', str(int(time.time() * 1000)))
-    ui.adb('shell', 'settings', 'put', 'global', 'auto_time', auto if auto in ('0', '1') else '1')
+    run_all([('device clock', lambda: set_clock_from_host(ui)),
+             ('auto_time', lambda: restore_setting(ui, 'auto_time', auto))])
 
 
 def demo_off(ui):
     demo(ui, ['exit'])
+
+
+def run_all(actions):
+    """Runs every (name, action) even when an earlier one fails, then raises the first failure.
+
+    Each failure is printed, so none is lost. Ctrl-C during one action does not skip the others."""
+    first = None
+    for name, action in actions:
+        try:
+            action()
+        except BaseException as error:
+            print(f'cleanup failed: {name}: {error!r}', file=sys.stderr)
+            first = first or error
+    if first:
+        raise first
+
+
+@contextmanager
+def restoring_device(ui):
+    """Yields a list for cleanup actions and runs them in reverse order, however the block ends.
+
+    Add an action BEFORE the command it undoes: a command can change the device and still fail.
+    An error from the block is kept; a cleanup error is raised only when the block succeeded."""
+    undo = []
+    try:
+        yield undo
+    except BaseException:
+        try:
+            run_all(reversed(undo))
+        except BaseException:
+            pass  # already printed; the error of the block matters more
+        raise
+    run_all(reversed(undo))
 
 
 def diff(a, b):
@@ -131,11 +182,19 @@ def main(root, config, load_ui):
     from PIL import Image
     args.out.mkdir(parents=True, exist_ok=True)
     ui.wake()
-    stay = ui.adb('shell', 'settings', 'get', 'global', 'stay_on_while_plugged_in').strip()
-    ui.adb('shell', 'settings', 'put', 'global', 'stay_on_while_plugged_in', '7')  # the panel must not sleep mid-run
-    clock = freeze_time(ui, getattr(config, 'TIME', '2026-11-30 10:00'))
-    demo_on(ui)
-    try:
+    when = getattr(config, 'TIME', '2026-11-30 10:00')
+    # Everything that will change is read before the first change.
+    stay, auto, allowed = (read_setting(ui, key) for key in (STAY_ON, 'auto_time', 'sysui_demo_allowed'))
+    with restoring_device(ui) as undo:  # undone from the last entry to the first
+        undo.append(('stop the app', ui.kill))
+        undo.append((STAY_ON, lambda: restore_setting(ui, STAY_ON, stay)))
+        ui.adb('shell', 'settings', 'put', 'global', STAY_ON, '7')  # the panel must not sleep mid-run
+        undo.append(('auto_time', lambda: restore_setting(ui, 'auto_time', auto)))
+        undo.append(('device clock', lambda: set_clock_from_host(ui)))
+        freeze_time(ui, when)
+        undo.append(('sysui_demo_allowed', lambda: restore_setting(ui, 'sysui_demo_allowed', allowed)))
+        undo.append(('demo mode', lambda: demo_off(ui)))
+        demo_on(ui)
         for s in shots:
             ui.reset(**s.get('reset', {}))
             if 'prepare' in s:
@@ -149,8 +208,3 @@ def main(root, config, load_ui):
             if size != SIZE:
                 raise ValueError(f"{s['name']}: expected {SIZE}, got {size}")
             print('shot', s['name'])
-    finally:
-        demo_off(ui)
-        restore_time(ui, clock)
-        ui.adb('shell', 'settings', 'put', 'global', 'stay_on_while_plugged_in', stay if stay.isdigit() else '0')
-        ui.kill()

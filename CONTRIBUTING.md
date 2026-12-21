@@ -103,15 +103,11 @@ Device commands require the intended `ANDROID_SERIAL`. Read [device readiness](d
 
 ## Ink Shared
 
-For a pinned build, set `ORG_GRADLE_PROJECT_inkUiRepo` to the absolute path of a Maven
-repository containing the Ink UI version in `gradle/libs.versions.toml`, including Gradle
-module metadata. This also covers the test and licence scripts. With other dependencies
-cached, run `./gradlew --offline :app:assembleDebug :app:assembleRelease`.
-This branch requires a local artifact until public distribution is available.
+Gradle downloads the Ink UI version in `gradle/libs.versions.toml` from the public
+[Ink Shared](https://github.com/dkarski/ink-shared) repository. No extra setup is needed. To test a locally
+built library, pass `-PinkUiRepo=<directory>`.
 
-For work on Ink UI 0.2.0 sources, set `KOMPAKT_JAVA_HOME` to a JDK 17 installation
-before sourcing `scripts/env.sh`. With JBR 21 the library targets different JVM versions
-for Kotlin and Java. Then `./gradlew --offline --include-build "$UI" :app:assembleDebug`
+For work on Ink UI sources, `./gradlew --include-build "$UI" :app:assembleDebug`
 uses the Ink Shared ui directory in place of the pinned artifact. Verify the pin without
 substitution. Change the version, affected imports and [runtime notices](docs/licenses/README.md)
 together. Revert that set together. For 0.1.0 restore the local AppButton and its imports
